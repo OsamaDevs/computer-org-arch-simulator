@@ -76,7 +76,7 @@ export function BitRow({ label, value, n, onChange, kind = 'data', mark, name }:
 }
 export function Table({ head, rows, cur, onPick, caption, split }: { head: ReactNode[]; rows: ReactNode[][]; cur?: number; onPick?: (i: number) => void; caption: string; split?: number }) {
   return (
-    <div className="tablewrap" dir="ltr"><table className={onPick ? 'pick' : ''}><caption dir="auto">{caption}</caption>
+    <div className={'tablewrap' + (head.length > 10 ? ' dense' : '')} dir="ltr"><table className={onPick ? 'pick' : ''}><caption dir="auto">{caption}</caption>
       <thead><tr>{head.map((h, i) => <th key={i} scope="col" className={i === split ? 'sp' : ''}>{h}</th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i} aria-current={i === cur || undefined} className={i === cur ? 'cur' : ''} tabIndex={onPick ? 0 : undefined}
         onClick={onPick && (() => onPick(i))} onKeyDown={onPick && ((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(i); } })}>

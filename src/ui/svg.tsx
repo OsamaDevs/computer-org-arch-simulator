@@ -60,3 +60,8 @@ export const pinYs = (y: number, h: number, n: number) => n === 1 ? [y] : Array.
 export function DFF({ x, y, q, label = 'D', w = 52, h = 56 }: { x: number; y: number; q: Bit | '?'; label?: string; w?: number; h?: number }) {
   return <g className={`box k-data${q === 1 ? ' on' : ''}`}><rect x={x} y={y} width={w} height={h} rx={3} /><text className="lbl" x={x + 6} y={y + 18}>{label}</text><text className="lbl" x={x + w - 6} y={y + 18} textAnchor="end">Q</text><path className="arc" d={`M${x} ${y + h - 20}l9 6l-9 6`} /><text className="big" x={x + w - 8} y={y + h - 8} textAnchor="end">{q}</text></g>;
 }
+
+/** Any drawing that can be tapped or picked with the keyboard. */
+export function Tap({ on, label, run, children }: { on?: boolean; label: string; run: () => void; children: ReactNode }) {
+  return <g role="button" tabIndex={0} aria-pressed={on} aria-label={label} className="tapg" onClick={run} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } }}>{children}</g>;
+}

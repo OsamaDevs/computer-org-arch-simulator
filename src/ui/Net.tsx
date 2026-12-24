@@ -1,6 +1,6 @@
 import type { Bit } from '../engine/bits';
 import { evalNet, type Netlist } from '../engine/net';
-import { Frame, type SigKind } from './kit';
+import { Frame, useNarrow, type SigKind } from './kit';
 import { DFF, Gate, GW, gateRight, Pin, pinYs, Text, Wire } from './svg';
 
 interface Node { key: string; g?: Netlist['gates'][number]; out?: string; net: string; h: number; y: number; ins: string[] }
@@ -16,14 +16,14 @@ interface Props {
  * columns by depth, and every net gets its own vertical track in the gap between columns, so wires never overlap.
  */
 export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [], ff = [], focus, outLabel, gk = 'data' }: Props) {
-  const v = evalNet(net, vals);
+  const nr = useNarrow(); const v = evalNet(net, vals);
   const gid = new Map(net.gates.map((g) => [g.id, g]));
   const used = new Set(net.gates.flatMap((g) => g.in).concat(net.outs.map((o) => o.from)));
   const top = ff.length ? 78 + ff.length * 10 : 62;
-  let x = 26;
+  let x = nr ? 20 : 26;
   const rail: Record<string, number> = {};
-  for (const i of net.inputs) { rail[i] = x; if (used.has(i + "'")) { rail[i + "'"] = x + 32; x += 56; } else x += 46; }
-  const railEnd = x - 12;
+  for (const i of net.inputs) { rail[i] = x; if (used.has(i + "'")) { rail[i + "'"] = x + (nr ? 31 : 32); x += nr ? 48 : 56; } else x += nr ? 40 : 46; }
+  const railEnd = x - (nr ? 14 : 12);
   // levels
   const lv = new Map<string, number>();
   const level = (id: string): number => { const g = gid.get(id); if (!g) return 0; let l = lv.get(id); if (l === undefined) { l = 1 + Math.max(0, ...g.in.map(level)); lv.set(id, l); } return l; };
@@ -37,7 +37,7 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
     for (const i of g.in) { visit(i); pass(i, level(id)); }
     cols[level(id)].push({ key: id, g, net: id, h: Math.max(28, g.in.length * 13), y: 0, ins: g.in });
   };
-  net.outs.forEach((o) => { visit(o.from); pass(o.from, max + 1); cols[max + 1].push({ key: 'out:' + o.name, out: o.name, net: o.from, h: ff.some((f) => f.out === o.name) ? 60 : 26, y: 0, ins: [o.from] }); });
+  net.outs.forEach((o) => { visit(o.from); pass(o.from, max + 1); cols[max + 1].push({ key: 'out:' + o.name, out: o.name, net: o.from, h: ff.some((f) => f.out === o.name) ? 60 : nr ? 34 : 26, y: 0, ins: [o.from] }); });
   // vertical placement
   const yOf = new Map<string, number>(); // net@level -> y
   const gap = (n: Node) => n.h + (n.g ? 14 : n.out ? 10 : 6);
@@ -63,7 +63,7 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
     const nets = [...new Set(cols[l].flatMap((n) => n.ins))].filter((i) => yOf.has(i + '@' + (l - 1)));
     const bent = nets.filter((i) => cols[l].some((n) => pinYs(n.y, n.h, n.ins.length).some((q, j) => n.ins[j] === i && Math.abs(q - yOf.get(i + '@' + (l - 1))!) > 0.5)));
     bent.sort((a, b) => yOf.get(a + '@' + (l - 1))! - yOf.get(b + '@' + (l - 1))!);
-    const cx = l === 1 ? left + 22 : left + 20 + bent.length * 9; colX[l] = cx;
+    const cx = l === 1 ? left + (nr ? 12 : 22) : left + 20 + bent.length * 9; colX[l] = cx;
     for (const n of cols[l]) pinYs(n.y, n.h, n.ins.length).forEach((q, j) => {
       const r = n.ins[j], sy = yOf.get(r + '@' + (l - 1)); const end = n.g ? cx + (n.g.alt ? 1 : ['OR', 'NOR', 'XOR', 'XNOR'].includes(n.g.t) ? 5 : 0) : cx;
       const key = n.key + j;
@@ -78,15 +78,16 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
     left = Math.max(cx + GW + (l <= max && cols[l].some((n) => n.g) ? 8 : 0), left);
   }
   const ox = colX[max + 1];
+  const dy = ff.length ? 26 : 0; // room for the feedback wires above the input labels
   const names = net.outs.map((o) => outLabel?.(o.name) ?? o.name);
   const bottom = Math.max(...cols.flat().map((n) => n.y + n.h / 2)) + 16;
-  const W = ox + (ff.length ? 52 + 66 : 44 + Math.max(...names.map((n) => n.length)) * 8.4) + 10;
+  const W = ox + (ff.length ? 52 + 66 : nr ? 20 : 44 + Math.max(...names.map((n) => n.length)) * 8.4) + 10;
   const railY = (r: string) => Math.max(top + 10, ...cols[1].flatMap((n) => pinYs(n.y, n.h, n.ins.length).filter((_, j) => n.ins[j] === r)), ...cols.slice(2).flat().flatMap((n) => pinYs(n.y, n.h, n.ins.length).filter((_, j) => n.ins[j] === r && !yOf.has(r + '@' + 1))));
   return (
-    <Frame w={Math.ceil(W)} h={Math.ceil(bottom)} label={label}>
+    <Frame w={Math.ceil(W)} h={Math.ceil(bottom + dy)} label={label}><g transform={`translate(0 ${dy})`}>
       {net.inputs.map((i) => {
         const comp = rail[i + "'"], k = kind(i), fb = ff.findIndex((f) => f.q === i);
-        const y0 = fb >= 0 ? 12 + fb * 10 : 46;
+        const y0 = fb >= 0 ? -18 + fb * 10 : 46;
         return <g key={i}>
           {(used.has(i) || comp !== undefined) && <Wire k={k} v={v[i]} dim={!act(i) && !act(i + "'")} p={[[rail[i], fb >= 0 ? y0 : 48], [rail[i], used.has(i) ? railY(i) : top]]} dots={comp !== undefined && used.has(i) ? [[rail[i], top]] : undefined} />}
           {comp !== undefined && <><Wire k={k} v={v[i]} p={[[rail[i], top], [rail[i] + 9, top]]} /><g className={`gate v${v[i + "'"]}`}><path d={`M${rail[i] + 9} ${top - 8}l12 8l-12 8z`} /><circle cx={rail[i] + 24} cy={top} r={3} /></g>
@@ -100,11 +101,11 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
         if (n.g) return <g key={n.key}><Gate t={n.g.t} alt={n.g.alt} n={n.ins.length} x={cx} y={n.y} h={n.h} v={v[n.net]} />{n.g.label && <text className="lbl sm" x={cx + 18} y={n.y - n.h / 2 - 3} textAnchor="middle">{n.g.label}</text>}</g>;
         if (!n.out) return null;
         const f = ff.findIndex((q) => q.out === n.out), nm = outLabel?.(n.out) ?? n.out;
-        if (f >= 0) { const q = vals[ff[f].q] ?? 0, fx = W - 14 - f * 9, fy = 12 + ff.findIndex((z) => z.q === ff[f].q) * 10;
+        if (f >= 0) { const q = vals[ff[f].q] ?? 0, fx = W - 14 - f * 9, fy = -18 + ff.findIndex((z) => z.q === ff[f].q) * 10;
           return <g key={n.key}><Text x={ox - 4} y={n.y - 8} a="end" c="sm">{nm}</Text><DFF x={ox} y={n.y - 18} q={q} /><Wire v={q} p={[[ox + 52, n.y - 4], [fx, n.y - 4], [fx, fy], [rail[ff[f].q], fy]]} /></g>; }
-        return <g key={n.key}><Pin x={ox + 14} y={n.y} v={v[n.net]} k={gk} name={n.out} at="right" label={<tspan dx={10}>{nm}</tspan>} /></g>;
+        return <g key={n.key}><Pin x={ox + 14} y={n.y} v={v[n.net]} k={gk} name={n.out} at={nr ? 'top' : 'right'} label={nr ? nm : <tspan dx={10}>{nm}</tspan>} /></g>;
       })}
-    </Frame>
+    </g></Frame>
   );
 }
 const lvl = (n: Node, cols: Node[][]) => cols.findIndex((c) => c.includes(n));
