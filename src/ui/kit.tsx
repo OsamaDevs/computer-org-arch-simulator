@@ -80,7 +80,7 @@ export function Table({ head, rows, cur, onPick, caption, split }: { head: React
       <thead><tr>{head.map((h, i) => <th key={i} scope="col" className={i === split ? 'sp' : ''}>{h}</th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i} aria-current={i === cur || undefined} className={i === cur ? 'cur' : ''} tabIndex={onPick ? 0 : undefined}
         onClick={onPick && (() => onPick(i))} onKeyDown={onPick && ((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(i); } })}>
-        {r.map((c, j) => <td key={j} className={j === split ? 'sp' : ''}>{c}</td>)}</tr>)}</tbody></table></div>
+        {r.map((c, j) => <td key={j} className={(j === split ? 'sp' : '') + (typeof c === 'string' && /[+∧∨⊕←]/.test(c) ? ' nw' : '')}>{c}</td>)}</tr>)}</tbody></table></div>
   );
 }
 export function Seg<T extends string | number>({ label, value, options, onChange, ltr = true }: { label: string; value: T; options: { v: T; l: ReactNode }[]; onChange: (v: T) => void; ltr?: boolean }) {

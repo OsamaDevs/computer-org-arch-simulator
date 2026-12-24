@@ -38,11 +38,11 @@ export function Term({ name, children }: { name: string; children?: ReactNode })
   const def = glossary[name];
   if (!def) return <>{children ?? name}</>;
   return (
-    <button type="button" className="term" aria-expanded={open} onClick={() => setOpen((o) => !o)} onBlur={() => setOpen(false)}
-      onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <span role="button" tabIndex={0} className="term" aria-expanded={open} onClick={() => setOpen(true)} onBlur={() => setOpen(false)}
+      onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((o) => !o); } }}>
       {children ?? name}
       {open && <span className="tip" role="tooltip" dir={lang === 'ar' ? 'rtl' : 'ltr'}>{lang === 'ar' ? iso(def[1]) : def[0]}</span>}
-    </button>
+    </span>
   );
 }
 /** Isolate Latin, digits and code inside Arabic text so they keep left-to-right order. */

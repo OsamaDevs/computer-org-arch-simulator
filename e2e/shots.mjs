@@ -9,5 +9,5 @@ const work = async () => { for (let j; (j = jobs.shift());) { const [s, l, t, r]
   const p = await c.newPage(); p.on('console', (m) => m.type() === 'error' && console.log('ERR', r, m.text())); p.on('pageerror', (e) => console.log('PAGEERR', r, e.message)); await p.goto('http://localhost:4173' + r); await p.waitForSelector('h1,h2'); await p.waitForTimeout(400);
   for (let i = 0; i < +(process.env.STEPS ?? 0); i++) await p.getByTestId('step').first().click({ timeout: 1500 }).catch(() => {});
   const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 0) console.log('OVERFLOW', s, l, r, w);
-  await p.addStyleTag({ content: '.timebar,.top{position:static!important}' }); await p.screenshot({ path: `${out}/${s}-${l}-${t}${r.replaceAll('/', '_')}.png`, fullPage: true }); await c.close(); } };
+  await p.addStyleTag({ content: '.timebar,.top,.mbar{position:static!important}' }); await p.screenshot({ path: `${out}/${s}-${l}-${t}${r.replaceAll('/', '_')}.png`, fullPage: true }); await c.close(); } };
 await Promise.all(Array.from({ length: 5 }, work)); await b.close();

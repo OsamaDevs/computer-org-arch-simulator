@@ -59,7 +59,7 @@ table.pick tbody tr{cursor:pointer}table.pick tbody tr:hover td{background:var(-
 @media (max-width:720px),(pointer:coarse){table.pick td{height:44px}}
 /* bits */
 .bitrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bl{font:650 15px var(--m);min-width:2.200em}.bits{display:flex;flex-wrap:wrap;gap:8px}.nib{display:flex;gap:2px}
-.bit{position:relative;width:44px;height:44px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font:700 18px/1 var(--m);display:inline-flex;align-items:flex-end;justify-content:center;padding:0 0 8px;color:var(--mut)}span.bit{width:30px;height:38px;font-size:16px}
+.bit{position:relative;width:44px;height:44px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font:700 18px/1 var(--m);display:inline-flex;align-items:flex-end;justify-content:center;padding:0 0 8px;color:var(--mut)}span.bit{width:32px;height:42px;font-size:16px;padding-bottom:6px}
 .bit i{position:absolute;top:3px;left:0;right:0;text-align:center;font:500 12px/1 var(--m);color:inherit;opacity:.85}
 .bit.v1{color:var(--onfill);background:var(--data);border-color:var(--data)}.k-control .bit.v1{background:var(--control);border-color:var(--control)}.k-address .bit.v1{background:var(--address);border-color:var(--address)}
 .bit.m{outline:3px solid var(--hiline);outline-offset:-1px}.bit.sign{border:2px solid var(--control)}.bit.lost{opacity:.6;text-decoration:line-through}
@@ -146,3 +146,15 @@ input[type=range]{width:200px;min-height:44px;accent-color:var(--ink);max-width:
 .tapg .hit{fill:transparent}
 @media(max-width:720px){.timebar .btn{padding:0 8px}.speed select{width:58px;padding-inline:4px}.timebar{gap:5px}}
 .dense th,.dense td{padding-inline:2px!important}
+.means{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.mean{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px}.mean span{font-size:14px;color:var(--mut)}.mean b{font:700 34px/1.200 var(--m)}.mean code,.mean small{font-size:13px;color:var(--mut)}
+.pulse.big{font-size:20px;overflow-wrap:anywhere}.pulse sub{font-size:12px}.stepbox{display:grid;gap:8px}.stepbox h3{font-size:15px}.divs{display:flex;gap:10px;align-items:stretch}.divs .tablewrap{flex:1}.divs .up{font-size:44px;font-weight:700;color:var(--data);display:grid;place-items:center}
+.groups{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.groups span{display:grid;justify-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;font-family:var(--m)}.groups b{font-size:20px}.groups i{font-style:normal;color:var(--mut)}.groups .pt{font-size:28px}
+.asc{display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}.asc button{min-height:44px;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:none;color:var(--ink);font:600 13px var(--m);padding:0;cursor:pointer}.asc button[aria-pressed=true]{background:var(--data);color:var(--onfill)}.asc button:focus-visible{outline-offset:-3px}
+.glyph{font:700 72px/1.100 var(--m);margin:0}.onech{width:84px!important;font-size:22px!important;text-align:center}.lab{font-weight:650;font-size:14px;margin:4px 0 -6px}
+.dia .car{fill:var(--data)}.dia .gone{fill:var(--mut)}.colhi{fill:none;stroke:var(--hi-ln,var(--data));stroke-width:2}.cnew text{animation:pop .35s}@keyframes pop{from{transform:translate(28px,24px);opacity:0}}.dia .big{font-weight:500}.dia .big.one,.dia .box .big{font-weight:800}
+.wh{fill:var(--panel);stroke:var(--ink);stroke-width:1.300}.wh.neg{fill:var(--soft)}.wh.on{fill:var(--data)}.dia .inv{fill:var(--onfill)}
+.msel{fill:var(--hi);stroke:var(--control);stroke-width:1.200}.build{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.pulse p{margin:0}.offst{opacity:.65;text-decoration:line-through}
+.nw{white-space:nowrap}
+code,pre,.mono,.pulse,.dia,table,.code,.cm-editor{font-variant-ligatures:none}
+@media(max-width:720px){.mbar .timebar{gap:4px}.mbar .timebar .btn{padding:0 7px;font-size:13.500px}.mbar .speed select{width:50px}}
+.regs tr.cur>*{background:var(--hi)}@media(min-width:721px){.bitrow+.bitrow{margin-inline-start:12px}}
