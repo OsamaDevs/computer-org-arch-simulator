@@ -2,7 +2,7 @@ export const mips = {
   'mp.title': ['MIPS simulator', 'محاكي MIPS'],
   'mp.what': ['Write MIPS assembly, assemble it, then step through it and watch registers and memory change.', 'اكتب برنامج MIPS بلغة التجميع، ثم حوّله ونفّذه خطوة خطوة وراقب المسجلات والذاكرة.'],
   'mp.assemble': ['Assemble', 'تجميع'], 'mp.run': ['Run', 'تنفيذ'], 'mp.stop': ['Stop', 'إيقاف'], 'mp.max': ['Max', 'أقصى'],
-  'mp.code': ['Code', 'Code'], 'mp.machine': ['Machine', 'Machine'], 'mp.regs': ['Registers', 'Registers'], 'mp.mem': ['Memory', 'Memory'],
+  'mp.code': ['Code', 'البرنامج'], 'mp.machine': ['Machine', 'الآلة'], 'mp.regs': ['Registers', 'المسجلات'], 'mp.mem': ['Memory', 'الذاكرة'],
   'mp.codeT': ['Program', 'البرنامج'], 'mp.machineT': ['Machine code', 'لغة الآلة'], 'mp.regsT': ['Registers', 'المسجلات'], 'mp.memT': ['Memory', 'الذاكرة'],
   'mp.views': ['Views', 'طرق العرض'], 'mp.dataseg': ['Data', 'البيانات'], 'mp.stackseg': ['Stack', 'المكدس'], 'mp.gpseg': ['Near $gp', 'حول $gp'],
   'mp.editor': ['MIPS assembly editor', 'محرر برنامج MIPS'], 'mp.edhelp': ['Tap a line number to set a breakpoint.', 'اضغط رقم السطر لوضع نقطة توقف.'],

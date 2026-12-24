@@ -30,7 +30,15 @@ export const useI18n = () => useContext(C);
 const terms = Object.keys(glossary).sort((a, b) => b.length - a.length);
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const termRe = new RegExp(`(?<![\\w$'])(${terms.map(esc).join('|')})(?![\\w'])`, 'g');
-const latinRun = /[^\u0600-\u06FF\s«»،؛؟.,:()](?:[^\u0600-\u06FF«»،؛؟\n]*[^\u0600-\u06FF\s«»،؛؟.,:(])?/g;
+const latinRun = /[^\u0600-\u06FF\s«»،؛؟.,:)](?:[^\u0600-\u06FF«»،؛؟\n]*[^\u0600-\u06FF\s«»،؛؟.,:(])?/g;
+/** Where the left-to-right part of a run really starts and ends: no dangling "=" and no bracket whose partner is in the Arabic text. */
+export function trimRun(r: string): [number, number] {
+  let a = 0, b = r.length;
+  for (;;) {
+    const x = r.slice(a, b); let depth = 0, open = -1, extra = false; for (let i = 0; i < x.length; i++) { if (x[i] === '(') { if (!depth++) open = i; } else if (x[i] === ')') { if (depth) depth--; else extra = true; } }
+    if (extra && x.endsWith(')')) b--; else if (depth && open === 0) a++; else if (/^[=+] /.test(x)) a++; else if (/ =$/.test(x)) b--; else if (/^\s/.test(x)) a++; else if (/\s$/.test(x)) b--; else return [a, b];
+  }
+}
 
 export function Term({ name, children }: { name: string; children?: ReactNode }) {
   const { lang } = useI18n();
@@ -45,30 +53,34 @@ export function Term({ name, children }: { name: string; children?: ReactNode })
     </span>
   );
 }
-/** Isolate Latin, digits and code inside Arabic text so they keep left-to-right order. */
-export function iso(s: string): ReactNode[] {
-  const out: ReactNode[] = []; let last = 0;
+/** Split Arabic text into plain parts and left-to-right runs (Latin words, digits, code). */
+function runs(s: string): [string, boolean][] {
+  const out: [string, boolean][] = []; let last = 0;
   for (const m of s.matchAll(latinRun)) {
-    if (m.index > last) out.push(s.slice(last, m.index));
-    out.push(<bdi key={m.index} dir="ltr">{m[0]}</bdi>); last = m.index + m[0].length;
+    let at = m.index;
+    for (const piece of m[0].split(/(?<=[^.\s]{2}\.) (?=[A-Z])/)) {
+      const [a, b] = trimRun(piece);
+      if (a < b) { if (at + a > last) out.push([s.slice(last, at + a), false]); out.push([piece.slice(a, b), true]); last = at + b; }
+      at += piece.length + 1;
+    }
   }
-  out.push(s.slice(last));
+  if (last < s.length) out.push([s.slice(last), false]);
   return out;
 }
+const Run = ({ s, children }: { s: string; children: ReactNode }) => <bdi dir="ltr" className={s.length < 25 ? 'run' : undefined}>{children}</bdi>;
+/** Isolate Latin, digits and code inside Arabic text so they keep left-to-right order. */
+export function iso(s: string): ReactNode[] { return runs(s).map(([x, l], i) => (l ? <Run key={i} s={x}>{x}</Run> : x)); }
+/** A short label that may mix Arabic with symbols such as $t1. */
+export function Lab({ s }: { s: ReactNode }) { const { lang } = useI18n(); return <>{lang === 'ar' && typeof s === 'string' ? iso(s) : s}</>; }
 /** Rich sentence: glossary terms get a tooltip at first use, code is isolated in Arabic. */
 export function Txt({ k, v, terms: withTerms = true }: Msg & { terms?: boolean }) {
   const { lang, t } = useI18n();
   const s = t(k, v);
+  if (!withTerms) return <>{lang === 'ar' ? iso(s) : s}</>;
   const seen = new Set<string>();
-  const plain = (x: string) => (lang === 'ar' ? iso(x) : [x]);
-  if (!withTerms) return <>{plain(s)}</>;
-  const out: ReactNode[] = []; let last = 0;
-  for (const m of s.matchAll(termRe)) {
-    if (seen.has(m[1])) continue;
-    seen.add(m[1]);
-    out.push(<span key={'s' + m.index}>{plain(s.slice(last, m.index))}</span>, <Term key={m.index} name={m[1]} />);
-    last = m.index + m[0].length;
-  }
-  out.push(<span key="end">{plain(s.slice(last))}</span>);
+  const mark = (x: string) => { const out: ReactNode[] = []; let last = 0;
+    for (const m of x.matchAll(termRe)) { if (seen.has(m[1])) continue; seen.add(m[1]); out.push(x.slice(last, m.index), <Term key={m.index} name={m[1]} />); last = m.index + m[0].length; }
+    out.push(x.slice(last)); return out; };
+  const out = lang === 'ar' ? runs(s).map(([x, l], i) => (l ? <Run key={i} s={x}>{mark(x)}</Run> : x)) : mark(s);
   return <>{out}</>;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bit, flipBit } from '../engine/bits';
-import { Txt, useI18n, type Key, type Msg } from '../i18n';
+import { Lab, Txt, useI18n, type Key, type Msg } from '../i18n';
 
 export function useNarrow(q = '(max-width: 720px)') {
   const [n, set] = useState(() => matchMedia(q).matches);
@@ -76,7 +76,7 @@ export function BitRow({ label, value, n, onChange, kind = 'data', mark, name }:
 }
 export function Table({ head, rows, cur, onPick, caption, split }: { head: ReactNode[]; rows: ReactNode[][]; cur?: number; onPick?: (i: number) => void; caption: string; split?: number }) {
   return (
-    <div className={'tablewrap' + (head.length > 10 ? ' dense' : '')} dir="ltr"><table className={onPick ? 'pick' : ''}><caption dir="auto">{caption}</caption>
+    <div className={'tablewrap' + (head.length > 10 ? ' dense' : '')} dir="ltr"><table className={onPick ? 'pick' : ''}><caption dir="auto"><Lab s={caption} /></caption>
       <thead><tr>{head.map((h, i) => <th key={i} scope="col" className={i === split ? 'sp' : ''}>{h}</th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i} aria-current={i === cur || undefined} className={i === cur ? 'cur' : ''} tabIndex={onPick ? 0 : undefined}
         onClick={onPick && (() => onPick(i))} onKeyDown={onPick && ((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(i); } })}>
@@ -84,14 +84,14 @@ export function Table({ head, rows, cur, onPick, caption, split }: { head: React
   );
 }
 export function Seg<T extends string | number>({ label, value, options, onChange, ltr = true }: { label: string; value: T; options: { v: T; l: ReactNode }[]; onChange: (v: T) => void; ltr?: boolean }) {
-  return <div className="seg" role="group" aria-label={label}><span className="seglabel">{label}</span><span className="segbtns" dir={ltr ? 'ltr' : undefined}>{options.map((o) => <button key={o.v} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.l}</button>)}</span></div>;
+  return <div className="seg" role="group" aria-label={label}><span className="seglabel"><Lab s={label} /></span><span className="segbtns" dir={ltr ? 'ltr' : undefined}>{options.map((o) => <button key={o.v} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.l}</button>)}</span></div>;
 }
 /** Text entry that keeps the draft while it is invalid and says so. */
 export function Field({ label, value, onCommit, check, width, mono = true }: { label: ReactNode; value: string; onCommit: (s: string) => void; check?: (s: string) => boolean; width?: number; mono?: boolean }) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   const ok = !check || check(draft);
-  return <label className="field"><span>{label}</span><input dir="ltr" className={mono ? 'mono' : ''} style={{ width }} value={draft} aria-invalid={!ok} spellCheck={false} autoCapitalize="off" autoComplete="off"
+  return <label className="field"><span><Lab s={label} /></span><input dir="ltr" className={mono ? 'mono' : ''} style={{ width }} value={draft} aria-invalid={!ok} spellCheck={false} autoCapitalize="off" autoComplete="off"
     onChange={(e) => { setDraft(e.target.value); if (!check || check(e.target.value)) onCommit(e.target.value); }} /></label>;
 }
 export const Row = ({ children, className = '' }: { children: ReactNode; className?: string }) => <div className={'row ' + className}>{children}</div>;

@@ -21,7 +21,7 @@ export function Datapath({ c, prev, p, base }: { c: Cpu; prev: Cpu | null; p: Li
   return (
     <Frame w={W} h={H} label={t('c5.machine.title')} max={W + 120}>
       <Bus p={[[R, 18], [R, H - 22], [L, H - 22], [L, my + 20]]} on={on} />
-      <text x={W / 2} y={H - 4} textAnchor="middle" className="sm">{t('m.bus')}{on ? ` = ${fmt(p!.busValue ?? 0, 16, base)}` : ''}</text>
+      <text x={W / 2} y={H - 4} textAnchor="middle" className="sm">{on ? `\u2068${t('m.bus')}\u2069 = ${fmt(p!.busValue ?? 0, 16, base)}` : t('m.bus')}</text>
       <text x={x0} y={18} className="ttl" style={{ fill: 'var(--control)' }}>S2S1S0 = {p ? bin(p.bus, 3) : '000'}</text>
       {/* memory */}
       <Wire p={[[L, my + 20], [x0, my + 20]]} v={p?.write} arrow /><Wire p={[[x1, my + 20], [R, my + 20]]} v={src === 'M'} arrow /><text x={x1 + 8} y={my + 14} className="ttl">7</text>

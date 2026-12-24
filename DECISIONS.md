@@ -1,0 +1,54 @@
+# Decisions
+
+## Slide errors that are corrected
+Where a student might compare with the slides, the page shows a small "Slide note".
+
+| Chapter | On the slide | In the simulator |
+|---|---|---|
+| 1 | SR table: SR = 01 gives 1, SR = 10 gives 2 | 0 (clear) and 1 (set) |
+| 1 | D flip-flop: "no change: Q(t+1) = D" | Q(t+1) = D; D has no "no change" case |
+| 1 | Table 1-1, identity 14: `x + yx` | `x + yz = (x + y)(x + z)` |
+| 2 | Fig. 2-3 draws A0 on the enable lines | A2 drives the enables, so outputs keep their order |
+| 2 | Memory table: "Hex" column shows binary | Column labelled as what it holds |
+| 2 | Universal shift register: table says S1 S2, figure says S1 S0 | S1 S2, as in the table |
+| 2 | ROM: n lines called "data input" | Data output |
+| 4 | "16 × 1 MUX 8" for 8 registers of 16 bits | Sixteen 8 × 1 MUXes |
+| 4 | ALSU figure: A(i−1) on shr, A(i+1) on shl | shr takes A(i+1), shl takes A(i−1) |
+| 5 | READ gate uses D3T4, and x7 the same | (D0 + D1 + D2 + D6)T4 |
+| 5 | B7 = 007, B6 = 006 | Bi is bit i of IR: CIR = 7080, CIL = 7040 |
+| 5 | rB6 described as "shr AC" | shl AC |
+| 5 | "CMS" (also in Sheet 2) | CMA |
+| 6 | `lui` = "load unsigned immediate"; `ssl` | load *upper* immediate; `sll` |
+| 7 | bgt and bge expansion | The real expansion made by MARS |
+| Sheet 3 | Table heads I-type opcodes "Funct" | opcode |
+| Sheet 3 Q4 | `lw $s3, 25($s0)` | Can be encoded, but 25 is not a multiple of 4, so it cannot run |
+| Sheet 4 Q3 | Second part repeats the C code of sumArray | countOccurrences |
+
+Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU table uses 0000 for transfer A (two different circuits), and MARS starts the stack, data and `$gp` at its own addresses.
+
+## Hardware choices
+- **Highlighting.** The machine highlights the clock pulse that has just run and names the next one.
+- **Printer.** The output device finishes after 8 clock pulses. FGO starts at 1.
+- **Keyboard.** A key is refused while FGI = 1, because it would overwrite INPR.
+- **Interrupt demo.** Starts at PC = 254 with ION, in decimal, to match the slide.
+- **Shifts of R = 11011101.** One chained sequence: shl, then cir, shr, cil (as in Sheet 1 Q7).
+- **ALSU serial inputs** are 0.
+- **Register clear** acts at the clock pulse.
+- **RTL playground** uses 8-bit registers and an 8-word memory. `R3 ← M[R3]` stands for the sheet's `R5 ← M[R5]`, and `AR ← R1 + R2` for `AR ← AR + BR`.
+- **Common bus** destination registers are R0–R3, as on the slide.
+- **Sheet 1 Q6** is a second mode of the arithmetic circuit page.
+- **Base converter.** Decimal fractions are not converted to other bases (not in the course). Octal is included.
+
+## MIPS choices
+- **Engine.** `@specy/mips` 4.3.0, exactly pinned. It loads on `/mips` and on the Chapter 6 and 7 pages that run code, and only one instance is live at a time.
+- **Long programs** run in chunks and pause after 5 million instructions.
+- **Highlighting.** Yellow is the line that has just run; the blue marker is the next one.
+- **`shamt`** is the name used for the field the slides call `sa`.
+- **Editor comments** and the `Hex / Decimal / Binary` labels stay in English in Arabic mode.
+
+## Interface choices
+- **Dictionaries.** One source of `[English, Arabic]` pairs; the `en` and `ar` dictionaries are derived from it. A test fails on a missing text or a different set of live values.
+- **Colours** are reserved for signals: data, control, address, clock.
+- **Phones.** Diagrams get a narrow layout where the figure allows it. The wider ones (encoder, MUX, Fig. 1-25, some Boolean circuits) scroll inside their own frame.
+- **Routing.** Cloudflare Pages serves `index.html` for unknown paths when there is no `404.html`, so deep links work without a redirect file.
+- **Offline.** After a chapter's first load its simulators need no network. There is no service worker, so a full page reload does.

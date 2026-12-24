@@ -58,12 +58,12 @@ export function Machine({ io }: { io?: boolean }) {
   const Io = <section className="panel" data-testid="io">
     <h3>{t('m.kb')}</h3><Row><label className="field"><span>{t('m.kbtype')}</span><input dir="ltr" className="mono" style={{ width: 64 }} maxLength={1} value={key} onChange={(ev) => setKey(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && press()} /></label><button className="btn" style={{ alignSelf: 'end' }} onClick={press} disabled={!!c.FGI || !key || key.charCodeAt(0) > 255} data-testid="key">{t('m.send')}</button></Row>
     {c.FGI === 1 && <p className="hint"><Txt k="m.kbwait" /></p>}
-    <h3>{t('m.printer')}</h3><p><Txt k={c.FGO ? 'm.ready' : c.busy ? 'm.printing' : 'm.idle'} />{c.busy > 0 && <> <Txt k="m.dev" v={{ n: c.busy }} /></>}</p><div className="paper" aria-label={t('m.paper')}>{c.paper || ' '}</div>
+    <h3>{t('m.printer')}</h3><p><Txt k={c.FGO ? 'm.ready' : c.busy ? 'm.printing' : 'm.idle'} />{c.busy > 0 && <> <Txt k="m.dev" v={{ n: c.busy }} /></>}</p><div className="paper" role="group" aria-label={t('m.paper')}>{c.paper || ' '}</div>
   </section>;
   return (
     <article className="sim" data-sim={id}>
       <header><h2>{t(`${id}.title`)}</h2><p className="what"><Txt k={`${id}.what`} /></p></header>
-      <Row className="top-row"><div className="chips">{list.map((g) => <button key={g.id} className="chip" data-testid="preset" onClick={() => choose(g)}><Txt k={g.id as Key} terms={false} /></button>)}</div><Seg label={t('base.label')} value={base} onChange={setBase} options={(['hex', 'dec', 'bin'] as const).map((v) => ({ v, l: t(`base.${v}`) }))} /></Row>
+      <Row className="top-row"><div className="chips">{list.map((g) => <button key={g.id} className="chip" data-testid="preset" onClick={() => choose(g)}><span><Txt k={g.id as Key} terms={false} /></span></button>)}</div><Seg label={t('base.label')} value={base} onChange={setBase} options={(['hex', 'dec', 'bin'] as const).map((v) => ({ v, l: t(`base.${v}`) }))} /></Row>
       <div className="machine" style={{ marginTop: 14 }}>
         <div>
           <div className="pulse" data-testid="pulse">{p ? <><b>{p.ctl}:</b> {p.micro.join(', ') || t('c5.train.none')}{p.setR && <><br /><b>T0'T1'T2'(IEN)(FGI + FGO):</b> R ← 1</>}</> : '—'}<small>{t('m.next')}: {np ? `${np.ctl}: ${np.micro.join(', ') || t('c5.train.none')}` : t('c5.train.none')}</small></div>

@@ -27,21 +27,21 @@ function Theme() {
   return <button className="tool" aria-label={t(dark ? 'nav.light' : 'nav.dark')} onClick={() => { set(!dark); save('theme', dark ? 'light' : 'dark'); }}><Icon n={dark ? 'sun' : 'moon'} /></button>;
 }
 function Chapter() {
-  const { ch, slug } = useParams(); const { t } = useI18n();
+  const { ch, slug } = useParams(); const { t, lang } = useI18n();
   const n = Number(ch?.slice(2)) as Ch; const list = SIMS[n];
   const i = list?.findIndex(([s]) => s === slug) ?? -1;
   const { pathname } = useLocation();
-  useEffect(() => { if (i >= 0) save('last', pathname); document.querySelector('.subnav .active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname, i]);
+  useEffect(() => { if (i >= 0) save('last', pathname); const show = () => document.querySelector('.subnav .active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); show(); void document.fonts?.ready.then(show); }, [pathname, i, lang]);
   if (!list) return <Missing />;
   if (!slug) return <Navigate to={`/${ch}/${list[0][0]}`} replace />;
   if (i < 0) return <Missing />;
   const P = pages[n];
   const flat = CHAPTERS.flatMap((c) => SIMS[c].map(([s, id]) => ({ to: `/ch${c}/${s}`, id }))); const at = flat.findIndex((f) => f.to === `/ch${n}/${slug}`);
-  const link = (o: number, k: 'nav.next' | 'nav.prev') => flat[at + o] ? <Link to={flat[at + o].to}><Txt k={k} v={{ n: t(`${flat[at + o].id}.title` as Key) }} terms={false} /></Link> : <span />;
+  const link = (o: number, k: 'nav.next' | 'nav.prev') => flat[at + o] ? <Link to={flat[at + o].to}><span><Txt k={k} v={{ n: t(`${flat[at + o].id}.title` as Key) }} terms={false} /></span></Link> : <span />;
   return (
     <div className="wrap">
       <div className="chaphead"><strong>{t('ch.n', { n })}</strong><p><Txt k={`ch.${n}` as Key} terms={false} /></p></div>
-      <nav className="subnav" aria-label={t('nav.sims')}>{list.map(([s, id]) => <NavLink key={s} to={`/ch${n}/${s}`}><Txt k={`${id}.title` as Key} terms={false} /></NavLink>)}</nav>
+      <nav className="subnav" aria-label={t('nav.sims')}>{list.map(([s, id]) => <NavLink key={s} to={`/ch${n}/${s}`}><span><Txt k={`${id}.title` as Key} terms={false} /></span></NavLink>)}</nav>
       <Suspense fallback={<p role="status">{t('load.wait')}</p>}><P key={slug} slug={slug} /></Suspense>
       <div className="nextprev">{link(-1, 'nav.prev')}{link(1, 'nav.next')}</div>
     </div>
