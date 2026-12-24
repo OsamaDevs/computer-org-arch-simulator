@@ -1,0 +1,8 @@
+node_modules
+dist
+course/
+test-results
+playwright-report
+.wrangler
+*.local
+shots/
