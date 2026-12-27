@@ -31,7 +31,8 @@ export const useI18n = () => useContext(C);
 const terms = Object.keys(glossary).sort((a, b) => b.length - a.length);
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const termRe = new RegExp(`(?<![\\w$'])(${terms.map(esc).join('|')})(?![\\w'])`, 'g');
-const latinRun = /[^\u0600-\u06FF\s«»،؛؟.,:)](?:[^\u0600-\u06FF«»،؛؟\n]*[^\u0600-\u06FF\s«»،؛؟.,:(])?/g;
+// U+200F marks the place where one run ends and the next begins, so it never belongs to a run.
+const latinRun = /[^\u0600-\u06FF\u200F\s«»،؛؟.,:)](?:[^\u0600-\u06FF\u200F«»،؛؟\n]*[^\u0600-\u06FF\u200F\s«»،؛؟.,:(])?/g;
 /** Where the left-to-right part of a run really starts and ends: no dangling "=" and no bracket whose partner is in the Arabic text. */
 export function trimRun(r: string): [number, number] {
   let a = 0, b = r.length;
@@ -55,7 +56,7 @@ export function Term({ name, children }: { name: string; children?: ReactNode })
   );
 }
 /** Split Arabic text into plain parts and left-to-right runs (Latin words, digits, code). */
-function runs(s: string): [string, boolean][] {
+export function runs(s: string): [string, boolean][] {
   const out: [string, boolean][] = []; let last = 0;
   for (const m of s.matchAll(latinRun)) {
     let at = m.index;

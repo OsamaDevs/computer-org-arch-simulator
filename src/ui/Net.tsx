@@ -10,21 +10,23 @@ interface Props {
   ff?: { out: string; q: string }[]; focus?: string[]; outLabel?: (name: string) => string;
   /** Signal colour of gate outputs. */
   gk?: SigKind;
+  /** A picture that nobody taps: on a phone the inputs move together, so the outputs stay in view. */
+  tight?: boolean;
 }
 /**
  * Draws any Netlist: inputs are vertical rails (with an inverter for the complement rail when used), gates sit in
  * columns by depth, and every net gets its own vertical track in the gap between columns, so wires never overlap.
  */
-export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [], ff = [], focus, outLabel, gk = 'data' }: Props) {
-  const nr = useNarrow(); const v = evalNet(net, vals);
+export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [], ff = [], focus, outLabel, gk = 'data', tight }: Props) {
+  const nr = useNarrow(); const tg = nr && !!tight; const tr = tg ? 5 : 9; const v = evalNet(net, vals);
   const gid = new Map(net.gates.map((g) => [g.id, g]));
   const used = new Set(net.gates.flatMap((g) => g.in).concat(net.outs.map((o) => o.from)));
   const top = ff.length ? 78 + ff.length * 10 : 62;
   const many = net.inputs.length > 8; // long input lists sit closer together, so the whole circuit fits a laptop
-  let x = nr ? 20 : 26;
+  let x = tg ? 16 : nr ? 20 : 26;
   const rail: Record<string, number> = {};
-  for (const i of net.inputs) { rail[i] = x; if (used.has(i + "'")) { rail[i + "'"] = x + (nr ? 31 : 32); x += nr ? 48 : 56; } else x += nr ? 40 : many ? 36 : 46; }
-  const railEnd = x - (nr ? 14 : 12);
+  for (const i of net.inputs) { rail[i] = x; if (used.has(i + "'")) { rail[i + "'"] = x + (tg ? 29 : nr ? 31 : 32); x += tg ? 38 : nr ? 48 : 56; } else x += tg ? 27 : nr ? 40 : many ? 36 : 46; }
+  const railEnd = tg ? Math.max(...Object.values(rail)) + 9 : x - (nr ? 14 : 12);
   // levels
   const lv = new Map<string, number>();
   const level = (id: string): number => { const g = gid.get(id); if (!g) return 0; let l = lv.get(id); if (l === undefined) { l = 1 + Math.max(0, ...g.in.map(level)); lv.set(id, l); } return l; };
@@ -64,19 +66,19 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
     const nets = [...new Set(cols[l].flatMap((n) => n.ins))].filter((i) => yOf.has(i + '@' + (l - 1)));
     const bent = nets.filter((i) => cols[l].some((n) => pinYs(n.y, n.h, n.ins.length).some((q, j) => n.ins[j] === i && Math.abs(q - yOf.get(i + '@' + (l - 1))!) > 0.5)));
     bent.sort((a, b) => yOf.get(a + '@' + (l - 1))! - yOf.get(b + '@' + (l - 1))!);
-    const cx = l === 1 ? left + (nr ? 12 : 22) : left + 20 + bent.length * 9; colX[l] = cx;
+    const cx = l === 1 ? left + (tg ? 8 : nr ? 12 : 22) : left + (tg ? 8 : 20) + bent.length * tr; colX[l] = cx;
     for (const n of cols[l]) pinYs(n.y, n.h, n.ins.length).forEach((q, j) => {
       const r = n.ins[j], sy = yOf.get(r + '@' + (l - 1)); const end = n.g ? cx + (n.g.alt ? 1 : ['OR', 'NOR', 'XOR', 'XNOR'].includes(n.g.t) ? 5 : 0) : cx;
       const key = n.key + j;
       if (sy === undefined) wires.push(<Wire key={key} k={kOf(r)} v={v[r]} dim={!act(r)} p={[[rail[r], q], [end, q]]} dots={[[rail[r], q]]} />);
       else {
-        const sn = cols[l - 1].find((m) => m.net === r)!; const sx = rightOf(sn, colX[l - 1]); const bi = bent.indexOf(r); const tx = left + 12 + bi * 9;
+        const sn = cols[l - 1].find((m) => m.net === r)!; const sx = rightOf(sn, colX[l - 1]); const bi = bent.indexOf(r); const tx = left + (tg ? 5 : 12) + bi * tr;
         const multi = cols[l].flatMap((m) => m.ins).filter((i) => i === r).length > 1;
         wires.push(<Wire key={key} k={kOf(r)} v={v[r]} dim={!act(r)} p={bi < 0 || Math.abs(sy - q) < 0.5 ? [[sx, sy], [end, q]] : [[sx, sy], [tx, sy], [tx, q], [end, q]]} dots={multi && bi >= 0 ? [[tx, sy]] : undefined} />);
       }
     });
     cols[l].filter((n) => !n.g && !n.out).forEach((n) => wires.push(<Wire key={n.key + 'p'} k={kOf(n.net)} v={v[n.net]} dim={!act(n.net)} p={[[cx, n.y], [cx + GW, n.y]]} />));
-    left = Math.max(cx + GW + (l <= max && cols[l].some((n) => n.g) ? 8 : 0), left);
+    left = Math.max(cx + GW + (l <= max && cols[l].some((n) => n.g) ? (tg ? 4 : 8) : 0), left);
   }
   const ox = colX[max + 1];
   const dy = ff.length ? 26 : 0; // room for the feedback wires above the input labels
@@ -85,7 +87,7 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
   const W = ox + (ff.length ? 52 + 66 : nr ? Math.max(20, 6 + Math.max(...names.map((n) => n.length)) * 4.2) : 44 + Math.max(...names.map((n) => n.length)) * 8.4) + 10;
   const railY = (r: string) => Math.max(top + 10, ...cols[1].flatMap((n) => pinYs(n.y, n.h, n.ins.length).filter((_, j) => n.ins[j] === r)), ...cols.slice(2).flat().flatMap((n) => pinYs(n.y, n.h, n.ins.length).filter((_, j) => n.ins[j] === r && !yOf.has(r + '@' + 1))));
   return (
-    <Frame w={Math.ceil(W)} h={Math.ceil(bottom + dy)} label={label}><g transform={`translate(0 ${dy})`}>
+    <Frame w={Math.ceil(W)} h={Math.ceil(bottom + dy)} label={label} fit={tg ? 0.93 : 1}><g transform={`translate(0 ${dy})`}>
       {net.inputs.map((i) => {
         const comp = rail[i + "'"], k = kind(i), fb = ff.findIndex((f) => f.q === i);
         const y0 = fb >= 0 ? -18 + fb * 10 : 46;

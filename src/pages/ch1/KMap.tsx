@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Bit } from '../../engine/bits';
 import { bin, not } from '../../engine/bits';
 import { rowOf, rowVals } from '../../engine/logic';
-import { asGroup, covers, implement, minimalCovers, posText, primes, product, sopText, sum, termCells, type Cell, type Impl, type Term } from '../../engine/kmap';
+import { asGroup, covers, growTo, implement, minimalCovers, posText, product, sopText, sum, termCells, type Cell, type Impl, type Term } from '../../engine/kmap';
 import { outputs } from '../../engine/net';
 import { useI18n, type Msg } from '../../i18n';
 import { Txt } from '../../i18n';
@@ -12,8 +12,6 @@ import { KPic, L } from '../../ui/KPic';
 
 const cells = (n: number, on: number[], dc: number[] = []): Cell[] => Array.from({ length: 2 ** n }, (_, m) => (on.includes(m) ? 1 : dc.includes(m) ? 'x' : 0));
 const V = 'ABCD';
-/** The cells of a larger legal group around this one, or null when it cannot grow. */
-export const growTo = (g: Term, f: Cell[], n: number, target: Bit): number[] | null => { const p = primes(f, n, target).find((q) => (q.care & g.care) === q.care && q.care !== g.care && (g.val & q.care) === q.val); return p ? termCells(p, n) : null; };
 export function KMap({ demo }: { demo?: DemoRef }) {
   const { t } = useI18n(); const [n, setN] = useState(4); const [f, setF] = useState<Cell[]>(cells(4, [0, 1, 2, 6, 8, 9, 10])); const [form, setForm] = useState<'SOP' | 'POS'>('SOP'); const [gates, setGates] = useState<'std' | 'uni'>('std'); const [ans, setAns] = useState(0); const [mode, setMode] = useState<'edit' | 'group'>('group'); const [sel, setSel] = useState<number[]>([]); const [mine, setMine] = useState<Term[]>([]); const [msg, setMsg] = useState<Msg | null>(null); const [at, setAt] = useState(0);
   const vars = [...V].slice(0, n), target: Bit = form === 'SOP' ? 1 : 0; const all = minimalCovers(f, n, target); const best = all[ans % all.length]; const text = (c: Term[]) => (form === 'SOP' ? sopText(c, vars) : posText(c, vars)); const show = mode === 'group' ? mine : best;

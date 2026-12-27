@@ -49,3 +49,5 @@ export function implement(c: Term[], vars: string[], kind: Impl): Netlist {
   if (refs.length === 1) { const g = refs[0]; if (!gates.length) gates.push({ id: 'g', t: 'BUF', in: [g] }); else if (same) gates.push({ id: 'g', t: first, in: [g, g] }); return { inputs: vars, gates, outs: [{ name: 'F', from: gates[gates.length - 1].id }] }; }
   gates.push({ id: 'g', t: last, in: refs, alt: same }); return { inputs: vars, gates, outs: [{ name: 'F', from: 'g' }] };
 }
+/** The cells of a larger legal group around this one, or null when it cannot grow. */
+export const growTo = (g: Term, f: Cell[], n: number, target: Bit): number[] | null => { const p = primes(f, n, target).find((q) => (q.care & g.care) === q.care && q.care !== g.care && (g.val & q.care) === q.val); return p ? termCells(p, n) : null; };

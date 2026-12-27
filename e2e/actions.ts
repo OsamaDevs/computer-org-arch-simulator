@@ -6,6 +6,10 @@ const step = async (p: Page, n = 1) => { for (let i = 0; i < n; i++) await p.get
 const pin = async (p: Page, name: string) => { await p.locator('.pin.tap').filter({ has: p.locator(`text.lbl:text-is("${name}")`) }).first().locator('[role=button]').click(); };
 const tap = async (p: Page, i: number) => { await p.locator('.tapg').nth(i).click(); };
 const row = async (p: Page, i: number) => { await p.locator('table.pick tbody tr').nth(i).click(); };
+/** Pages that ask first show their result after the student's answer, or after "Show me". */
+const show = async (p: Page) => { await p.getByTestId('own-open').click(); };
+/** The map starts with "draws my own group". Its second mode shows the answer. */
+const answer = async (p: Page) => { await p.locator('[data-lp=try] .seg').filter({ hasText: 'X' }).locator('button').nth(1).click(); };
 const both = (...f: ((p: Page) => Promise<void>)[]) => async (p: Page) => { for (const g of f) await g(p); };
 export const ACTIONS: Record<string, Act> = {
   '/': { do: async () => {}, want: ['MIPS', 'ALU'] },
@@ -23,11 +27,11 @@ export const ACTIONS: Record<string, Act> = {
   '/ch1/gates': { do: both(pre(0), (p) => pin(p, 'x')), want: ["(xy)'", /NAND.*1\./] },
   '/ch1/function': { do: async (p) => { await p.locator('.field input').fill("xy + x'z"); await p.locator('.field input').press('Enter'); await row(p, 7); }, want: ['x = 1, y = 1, z = 1', 'F = 1'] },
   '/ch1/identities': { do: async (p) => { await p.getByTestId('identity').selectOption('18'); }, want: ["ABC + ABC' + A'C", "AB + A'C"] },
-  '/ch1/kmap': { do: both(pre(3)), want: ["F = A' + BC'", 'd(1, 3, 5)'] },
+  '/ch1/kmap': { do: both(pre(3), answer), want: ["F = A' + BC'", 'd(1, 3, 5)'] },
   '/ch1/adder': { do: both(pre(0)), want: ['1 + 1 + 1 = 3', 'CS = 11'] },
   '/ch1/flipflops': { do: both(pre(1), (p) => step(p)), want: ['Q = 1', 'Q = 0'] },
   '/ch1/sequential': { do: both(pre(0), (p) => step(p)), want: ['AB = 01'] },
-  '/ch2/ic': { do: async (p) => { await p.getByRole('button', { name: 'PGA', exact: true }).click(); }, want: ['100'] },
+  '/ch2/ic': { do: async (p) => { await p.locator('[data-lp=try]').getByRole('button', { name: 'PGA', exact: true }).click(); }, want: ['100'] },
   '/ch2/decoder': { do: both(pre(2)), want: ['A = 10', 'D2'] },
   '/ch2/encoder': { do: (p) => pin(p, 'D3'), want: ['D3', '011'] },
   '/ch2/multiplexer': { do: (p) => pin(p, 'S0'), want: ['S1S0 = 11', 'I3 = 0'] },
@@ -37,11 +41,11 @@ export const ACTIONS: Record<string, Act> = {
   '/ch2/memory': { do: both(pre(0), (p) => step(p, 3)), want: ['1100', '65,536', '64K'] },
   '/ch2/rom': { do: both(pre(1), (p) => row(p, 7)), want: ['111', '0011'] },
   '/ch3/patterns': { do: both(pre(0)), want: ['65', '41', 'A'] },
-  '/ch3/bases': { do: both(pre(1)), want: ['11.625'] },
+  '/ch3/bases': { do: both(pre(1), show), want: ['11.625'] },
   '/ch3/ascii': { do: async (p) => { await p.getByTestId('char').fill('Z'); }, want: ['1011010', '90'] },
-  '/ch3/complements': { do: both(pre(1)), want: ['0101011', '0101100'] },
-  '/ch3/subtraction': { do: both(pre(1)), want: ['−0010001', '1101111'] },
-  '/ch3/signed': { do: both(pre(1)), want: ['11110001', '11110010'] },
+  '/ch3/complements': { do: both(pre(1), show), want: ['0101011', '0101100'] },
+  '/ch3/subtraction': { do: both(pre(1), show), want: ['−0010001', '1101111'] },
+  '/ch3/signed': { do: both(pre(1), show), want: ['11110001', '11110010'] },
   '/ch3/addition': { do: both(pre(3), (p) => step(p, 8)), want: ['11101101', '−19'] },
   '/ch4/registers': { do: both(pre(1)), want: ['PC(H)', '2A'] },
   '/ch4/rtl': { do: both(pre(1), (p) => step(p)), want: ['R2 ← R1, R1 ← R2'] },
