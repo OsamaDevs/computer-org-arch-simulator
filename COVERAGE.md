@@ -121,3 +121,15 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | Overview with progress per sheet | `/sheets` | sheets.spec: progress is counted and stays after a reload |
 | ✓ | Sheets 1–4, one card per question, paper numbering, Check, Hint, First step, Full solution, similar question | `/sheets/1` … `/sheets/4` | sheets: every verified answer, generated numbers, over 150 named mistakes; sheets.spec: every question on both screens and in both languages |
 | ✓ | Mixed practice, five questions with new numbers | `/sheets/mixed` | sheets.spec: a whole set |
+
+## Finding the way
+
+| Done | Item | Route | Tests |
+|---|---|---|---|
+| ✓ | Chapter names in the header, one menu with every chapter and lesson | every page | e2e/nav: menu on phone and laptop |
+| ✓ | "Lesson n of m" with the list of lessons | every lesson | e2e/nav: lesson list |
+| ✓ | not started, started, done | menu, lesson list, home | nav: stages; e2e/lessons: three solved questions give "done" |
+| ✓ | Home: learn from the beginning, practise the sheets, continue where I stopped | `/` | e2e/nav: doors and Continue |
+| ✓ | Glossary in English and Arabic, every term leads to its lesson | `/glossary` | nav: every term has both languages and a real lesson; axe |
+| ✓ | Symbols on one page | `/symbols` | nav: every symbol has both languages |
+| ✓ | Examples grouped by source | Chapters 4, 5 and 6 | UI test |

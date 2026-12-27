@@ -10,4 +10,4 @@ export const SIMS = {
 } as const;
 export type Ch = keyof typeof SIMS;
 export const CHAPTERS = [1, 2, 3, 4, 5, 6, 7] as const;
-export const ROUTES = ['/', '/sheets', '/sheets/1', '/sheets/2', '/sheets/3', '/sheets/4', '/sheets/mixed', '/mips', '/about', ...CHAPTERS.flatMap((c) => SIMS[c].map(([s]) => `/ch${c}/${s}`))];
+export const ROUTES = ['/', '/sheets', '/sheets/1', '/sheets/2', '/sheets/3', '/sheets/4', '/sheets/mixed', '/mips', '/glossary', '/symbols', '/about', ...CHAPTERS.flatMap((c) => SIMS[c].map(([s]) => `/ch${c}/${s}`))];

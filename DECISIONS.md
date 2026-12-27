@@ -98,3 +98,10 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **Phones.** Diagrams get a narrow layout where the figure allows it. The wider ones (encoder, MUX, Fig. 1-25, some Boolean circuits) scroll inside their own frame.
 - **Routing.** Cloudflare Pages serves `index.html` for unknown paths when there is no `404.html`, so deep links work without a redirect file.
 - **Offline.** After a chapter's first load its simulators need no network. There is no service worker, so a full page reload does.
+
+## Finding the way
+- **Started** means that something was pressed or typed in the lesson. Opening a page and reading it does not count.
+- **Done** means that the three questions of "Check yourself" were solved. A solution that was opened first does not count.
+- **Chapter names** stand in the header from 1280 px. Below that they are in the menu, where every name fits on one line.
+- **The Glossary** always shows English and Arabic together, because the exam uses the English words.
+- **Sources of examples.** An example is marked "From the slides" or "From Sheet n" only when its numbers are really there. All others are under "More examples".

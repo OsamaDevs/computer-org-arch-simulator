@@ -17,7 +17,13 @@ export function SimHead({ id, title, what, h }: { id: string; title?: Key; what?
 }
 /** Heading of the sentence box: before anything ran, after a step, the outcome, or facts about a chosen part. */
 export type Phase = 'before' | 'now' | 'result' | 'about';
-export interface Preset { label: string; run: () => void }
+export interface Preset { label: string; run: () => void; /** Where the example comes from: the slides, or a question of a sheet such as [1, 'Q5']. */ from?: 'slides' | readonly [sheet: 1 | 2 | 3 | 4, q: string] }
+/** Example buttons, in small groups named after their source. The order of the buttons does not change. */
+export function Presets({ list }: { list: Preset[] }) {
+  const { t } = useI18n(); const name = (p: Preset) => (!p.from ? t('from.more') : p.from === 'slides' ? t('from.slides') : t('from.sheet', { n: p.from[0] })); const groups: { h: string; l: Preset[] }[] = [];
+  for (const p of list) { const h = name(p), g = groups.find((x) => x.h === h); if (g) g.l.push(p); else groups.push({ h, l: [p] }); } const plain = list.every((p) => !p.from);
+  return <section className="try"><h3>{t('sim.try')}</h3>{groups.map((g) => <div key={g.h} className="pfrom">{!plain && <h4><Lab s={g.h} /></h4>}<div className="chips">{g.l.map((p, i) => <button key={i} className="chip" data-testid="preset" onClick={p.run}><span>{Array.isArray(p.from) && <b className="pq"><bdi dir="ltr">{p.from[1]}</bdi>: </b>}<bdi>{p.label}</bdi></span></button>)}</div></div>)}</section>;
+}
 interface SimProps {
   id: string; children: ReactNode; now?: Msg | Msg[]; table?: ReactNode; presets?: Preset[]; time?: ReactNode; notes?: Key[]; legend?: SigKind[]; extra?: ReactNode;
   phase?: Phase; title?: Key; what?: Key;
@@ -40,7 +46,7 @@ export function Sim({ id, children, now, table, presets, time, notes, legend, ex
           {extra}
         </div>
         {(table || presets?.length || notes) && <aside className="side">
-          {presets && presets.length > 0 && <section className="try"><h3>{t('sim.try')}</h3><div className="chips">{presets.map((p, i) => <button key={i} className="chip" data-testid="preset" onClick={p.run}><bdi>{p.label}</bdi></button>)}</div></section>}
+          {presets && presets.length > 0 && <Presets list={presets} />}
           {table}
           {notes?.map((n) => <p className="note" key={n}><b>{t('sim.note')}</b> <Txt k={n} /></p>)}
         </aside>}

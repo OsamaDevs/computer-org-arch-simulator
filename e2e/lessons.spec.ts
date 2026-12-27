@@ -28,7 +28,7 @@ for (const [size, viewport] of Object.entries(SIZES)) for (const lang of ['en', 
     for (let i = 0; i < l.guess.opts.length; i++) { await page.getByTestId('guess').nth(i).click(); await expect(page.getByTestId('guess-say')).toHaveClass(new RegExp(i === l.guess.want ? 'yes' : 'no')); await look(`guess ${i}`); }
     await page.getByTestId('guess').nth(l.guess.want).click(); if (slug !== 'slow-motion') { await page.getByTestId('demo').click(); await look('demo'); }
     for (let i = 0; i < 3; i++) { await page.getByTestId(`cq${i + 1}`).click(); await look(`question ${i + 1}`); await solve(page, l.parts[i].build(0).work); await lp(page, 'check').getByTestId('check').click(); await expect(lp(page, 'check').getByTestId('feedback')).toHaveClass(/yes/); await look(`answer ${i + 1}`); }
-    await expect(page.getByTestId('passed')).toBeVisible(); expect(bad).toEqual([]);
+    await expect(page.getByTestId('passed')).toBeVisible(); await expect(page.locator(size === 'phone' ? '.lpick summary .lmark' : '.subnav .active .lmark')).toHaveAttribute('data-stage', 'done'); expect(bad).toEqual([]);
   });
   test('slow motion: all five instructions, pulse by pulse', async ({ page }) => {
     await page.addInitScript((x) => localStorage.setItem('ce.lang', x), lang); await go(page, 'slow-motion'); const who = (w: string) => page.locator(`.who8 [data-who="${w}"]`);

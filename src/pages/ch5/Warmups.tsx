@@ -14,7 +14,7 @@ export function Format({ demo }: Demo) {
   const cur = all.findIndex(([m]) => m === name);
   return <Sim id="c5.format" legend={undefined}
     now={{ k: op < 7 ? 'c5.format.mem' : i ? 'c5.format.io' : 'c5.format.reg', v: { i, op: bin(op, 3), name, a: hex(w & 0xfff, 3), mode: t(i ? 'c5.indirect' : 'c5.direct') } }}
-    presets={[{ label: '932E = ADD I 32E', run: () => setW(0x932e) }, { label: '0001 0000 0010 0100', run: () => setW(0x1024) }, { label: '1011 0001 0010 0100', run: () => setW(0xb124) }, { label: '0111 0000 0010 0000', run: () => setW(0x7020) }]}
+    presets={[{ label: '932E', from: [2, 'Q7'], run: () => setW(0x932e) }, { label: '0001 0000 0010 0100', from: [2, 'Q6 a'], run: () => setW(0x1024) }, { label: '1011 0001 0010 0100', from: [2, 'Q6 b'], run: () => setW(0xb124) }, { label: '0111 0000 0010 0000', from: [2, 'Q6 c'], run: () => setW(0x7020) }]}
     table={<Table caption={t('c5.table')} head={['', 'Hex']} rows={all.map(([m, h]) => [m, h])} cur={cur} onPick={(k) => setW(all[k][2])} />} notes={['n.bi']}>
     <Frame w={336} h={120} label={t('c5.format.title')} max={620}>
       {[[10, 34, 'I', '15', i, 'control'], [44, 84, 'Opcode', '14–12', bin(op, 3), 'control'], [128, 198, op < 7 ? 'Address' : i ? 'I/O operation' : 'Register operation', '11–0', bin(w & 0xfff, 12), 'address']].map(([x, W, l, r, v, k]) => <g key={r as string} className={`box k-${k} on`}><rect x={x as number} y={44} width={W as number} height={40} /><Text x={(x as number) + (W as number) / 2} y={36} c="sm">{r}</Text><text className="big" x={(x as number) + (W as number) / 2} y={70} textAnchor="middle">{v}</text><Text x={(x as number) + (W as number) / 2} y={104}>{l}</Text></g>)}
@@ -29,7 +29,7 @@ export function Addressing({ demo }: Demo) {
   const row = (y: number, l: string, body: React.ReactNode, on = false) => <g className={'box k-address' + (on ? ' on' : '')}><rect x={64} y={y} width={206} height={34} />{body}<Text x={58} y={y + 22} a="end">{l}</Text></g>;
   return <Sim id="c5.addr" legend={['address', 'data']}
     now={[{ k: I ? 'c5.addr.i' : 'c5.addr.d', v: { a: eff, p: a, v } }, { k: I ? 'c5.addr.refs3' : 'c5.addr.refs2' }]}
-    presets={[{ label: '22: ADD 457', run: () => { setI(0); setA(457); } }, { label: '35: ADD I 300, M[300] = 1350', run: () => { setI(1); setA(300); setPtr(1350); } }]}
+    presets={[{ label: '22: ADD 457', from: 'slides', run: () => { setI(0); setA(457); } }, { label: '35: ADD I 300, M[300] = 1350', from: 'slides', run: () => { setI(1); setA(300); setPtr(1350); } }]}
     table={<Table caption={t('c5.addr.eff', { a: eff })} head={['I', 'Effective address']} rows={[['0', 'address field'], ['1', 'M[address field]']]} cur={I} onPick={(i) => { setI(i as 0 | 1); if (i && a === 457) setA(300); if (!i && a === 300) setA(457); }} />}>
     <Frame w={336} h={I ? 372 : 330} label={t('c5.addr.title')} max={460}>
       <Text x={167} y={18}>Memory</Text>
@@ -50,7 +50,7 @@ export function Fields({ demo }: Demo) {
   const f = fieldSizes({ ...o, ops: 1 }); const bad = f.spare < 1;
   const parts: [string, number, string][] = ([['I', f.i, 'control'], ['Opcode', Math.max(f.spare, 0), 'control'], [t('c5.fields.reg'), f.reg, 'data'], [t('c5.fields.addr'), f.addr, 'address']] as [string, number, string][]).filter((p) => p[1] > 0);
   return <Sim id="c5.fields" now={bad ? { k: 'c5.fields.bad', v: { u: f.used + 1, w: o.wordBits } } : [{ k: 'c5.fields.now', v: { m: K(o.words), a: f.addr, n: o.words, op: f.spare, k: 2 ** f.spare } }, { k: 'c5.fields.mem2', v: { w: o.wordBits, a: f.addr } }]}
-    presets={[{ label: '64K × 24, 16 registers, I', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: true }) }, { label: 'Sheet 2 Q1: 256K × 32, 64 registers, I', run: () => set({ wordBits: 32, words: 2 ** 18, regs: 64, indirect: true }) }, { label: '4K × 16, I', run: () => set({ wordBits: 16, words: 4096, regs: 1, indirect: true }) }, { label: '64K × 24, 16 registers, no I', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: false }) }]}>
+    presets={[{ label: '64K × 24, 16 registers, I', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: true }) }, { label: '256K × 32, 64 registers, I', from: [2, 'Q1'], run: () => set({ wordBits: 32, words: 2 ** 18, regs: 64, indirect: true }) }, { label: '4K × 16, I', run: () => set({ wordBits: 16, words: 4096, regs: 1, indirect: true }) }, { label: '64K × 24, 16 registers, no I', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: false }) }]}>
     <div className="fieldbar" dir="ltr" role="img" aria-label={parts.map((p) => `${p[0]} ${p[1]}`).join(', ')}>{parts.map(([l, n, k]) => <span key={l} className={'k-' + k} style={{ flexGrow: n }}><b>{n}</b><small>{l}</small></span>)}</div>
     <Row><Seg label={t('c5.fields.word')} value={o.wordBits} options={[16, 24, 32].map((v) => ({ v, l: v }))} onChange={(v) => set({ ...o, wordBits: v })} /><Seg label={t('c5.fields.ind')} value={o.indirect ? 1 : 0} options={[{ v: 1, l: t('c5.fields.yes') }, { v: 0, l: t('c5.fields.no') }]} onChange={(v) => set({ ...o, indirect: !!v })} /></Row>
     <Row><label className="field"><span>{t('c5.fields.mem')}</span><select dir="ltr" value={o.words} onChange={(e) => set({ ...o, words: +e.target.value })}>{[10, 11, 12, 13, 14, 15, 16, 18, 20].map((b) => <option key={b} value={2 ** b}>{K(2 ** b)}</option>)}</select></label>
