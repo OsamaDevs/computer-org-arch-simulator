@@ -78,9 +78,8 @@ export function Gloss({ s }: { s: ReactNode }) { const { lang } = useI18n(); con
 /** The same for a value inside a sentence. */
 export const glossed = (lang: Lang, s: string) => (lang === 'ar' && words[s] ? `${s}، ${words[s]}` : s);
 /** Rich sentence: glossary terms get a tooltip at first use, code is isolated in Arabic. */
-export function Txt({ k, v, terms: withTerms = true }: Msg & { terms?: boolean }) {
-  const { lang, t } = useI18n();
-  const s = t(k, v);
+export function Rich({ s, terms: withTerms = true }: { s: string; terms?: boolean }) {
+  const { lang } = useI18n();
   if (!withTerms) return <>{lang === 'ar' ? iso(s) : s}</>;
   const seen = new Set<string>();
   const mark = (x: string) => { const out: ReactNode[] = []; let last = 0;
@@ -89,3 +88,4 @@ export function Txt({ k, v, terms: withTerms = true }: Msg & { terms?: boolean }
   const out = lang === 'ar' ? runs(s).map(([x, l], i) => (l ? <Run key={i} s={x}>{mark(x)}</Run> : x)) : mark(s);
   return <>{out}</>;
 }
+export function Txt({ k, v, terms = true }: Msg & { terms?: boolean }) { return <Rich s={useI18n().t(k, v)} terms={terms} />; }

@@ -16,6 +16,7 @@ export function Home() {
   const { t } = useI18n(); const last = load('last');
   return <div className="wrap"><h1>{t('home.title')}</h1><p className="what" style={{ marginTop: 10 }}>{t('home.what')}</p>
     {last && <p style={{ marginTop: 14 }}><Link className="btn" to={last}>{t('home.resume')}</Link></p>}
+    <Link className="door" to="/sheets"><b>{t('home.sheets')}</b><span>{t('home.sheets.d')}</span></Link>
     <ol className="path">{CHAPTERS.map((c) => <li key={c}><Link to={`/ch${c}`}><span className="st" dir="ltr"><svg viewBox="0 0 84 84" aria-hidden="true">{ART[c]}</svg></span><i>{t('ch.n', { n: c })}</i><b><Txt k={`stage.${c}` as Key} terms={false} /></b><small><Txt k={`stage.${c}d` as Key} terms={false} /></small></Link></li>)}</ol>
   </div>;
 }

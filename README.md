@@ -1,6 +1,6 @@
 # CE2411 Computer Organization & Architecture Simulator
 
-A static website that lets a student operate everything taught in CE2411: gates, components, data representation, register transfer, the basic computer, and MIPS assembly on the real MARS engine. English and Arabic, light and dark, phone and desktop.
+A static website that lets a student operate everything taught in CE2411: gates, components, data representation, register transfer, the basic computer, and MIPS assembly on the real MARS engine. The four exercise sheets can be answered on the site, with hints and checked answers. English and Arabic, light and dark, phone and desktop.
 
 ## Run
 
@@ -41,12 +41,13 @@ npm run deploy
 ## Layout
 
 - `src/engine/` pure, tested logic; `src/engine/mips/session.ts` wraps the MARS engine
-- `src/pages/` one folder per chapter, loaded on demand
+- `src/engine/sheets/` the questions of Sheets 1–4: numbers, generators, model answers, named mistakes, and the checkers
+- `src/pages/` one folder per chapter plus `sheets/`, loaded on demand
 - `src/ui/` shared SVG parts, layout and time controls
 - `src/i18n/` all texts as `[English, Arabic]` pairs
 - `course/` slides and sheets: copyrighted, ignored by Git, never part of the build
 
-See `COVERAGE.md` for what is covered and `DECISIONS.md` for slide corrections and choices.
+See `COVERAGE.md` for what is covered, `SHEET-COVERAGE.md` for the lesson behind every step of every sheet question, and `DECISIONS.md` for slide corrections and choices.
 
 ## Credits
 

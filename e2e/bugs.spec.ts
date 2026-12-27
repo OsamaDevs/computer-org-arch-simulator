@@ -50,9 +50,9 @@ for (const w of [1222, 1366, 1440]) test(`B13, B14 circuits fit at ${w}px`, asyn
   await go(page, '/ch1/identities'); const s = page.getByTestId('identity'); for (let i = 0; i < await s.locator('option').count(); i++) { await s.selectOption(String(i)); expect(await over()).toBe(0); }
 });
 test('B15 the line markers have a legend', async ({ page }) => { for (const r of ['/ch7/loops', '/mips']) { await go(page, r); await expect(page.locator('.linekey').first()).toContainText('yellow = just ran'); await expect(page.locator('.linekey').first()).toContainText('blue = runs next'); } });
-test('B16 C names are tied to registers', async ({ page }) => { await go(page, '/ch7/loops'); await page.getByRole('button', { name: /Q2/ }).first().click(); const v = page.getByTestId('vars'); for (const s of ['a = $t1', 'b = $t0', 's = $s4']) await expect(v).toContainText(s); });
+test('B16 C names are tied to registers', async ({ page }) => { await go(page, '/ch7/loops'); await page.getByRole('button', { name: /Q2/ }).first().click(); await page.getByTestId('gate-open').click(); const v = page.getByTestId('vars'); for (const s of ['a = $t1', 'b = $t0', 's = $s4']) await expect(v).toContainText(s); });
 test('B17 your own line comes first, the real instruction is folded away', async ({ page }) => {
-  await go(page, '/ch7/loops'); await page.getByRole('button', { name: /Q2/ }).first().click(); await page.getByTestId('step').click(); await expect(page.getByTestId('mine')).toContainText(/^li \$/); await expect(now(page)).not.toContainText('addiu');
+  await go(page, '/ch7/loops'); await page.getByRole('button', { name: /Q2/ }).first().click(); await page.getByTestId('gate-open').click(); await page.getByTestId('step').click(); await expect(page.getByTestId('mine')).toContainText(/^li \$/); await expect(now(page)).not.toContainText('addiu');
   for (let i = 0; i < 4; i++) await page.getByTestId('step').click(); await expect(page.getByTestId('mine')).toHaveText('beq $t5, $0, NEXT'); await expect(page.locator('.wrote p').first()).toBeHidden(); await page.locator('.wrote summary').click(); await expect(page.locator('.wrote')).toContainText('$zero');
 });
 test('B18 the heading tells the truth', async ({ page }) => {

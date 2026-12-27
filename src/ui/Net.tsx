@@ -82,7 +82,7 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
   const dy = ff.length ? 26 : 0; // room for the feedback wires above the input labels
   const names = net.outs.map((o) => outLabel?.(o.name) ?? o.name);
   const bottom = Math.max(...cols.flat().map((n) => n.y + n.h / 2)) + 16;
-  const W = ox + (ff.length ? 52 + 66 : nr ? 20 : 44 + Math.max(...names.map((n) => n.length)) * 8.4) + 10;
+  const W = ox + (ff.length ? 52 + 66 : nr ? Math.max(20, 6 + Math.max(...names.map((n) => n.length)) * 4.2) : 44 + Math.max(...names.map((n) => n.length)) * 8.4) + 10;
   const railY = (r: string) => Math.max(top + 10, ...cols[1].flatMap((n) => pinYs(n.y, n.h, n.ins.length).filter((_, j) => n.ins[j] === r)), ...cols.slice(2).flat().flatMap((n) => pinYs(n.y, n.h, n.ins.length).filter((_, j) => n.ins[j] === r && !yOf.has(r + '@' + 1))));
   return (
     <Frame w={Math.ceil(W)} h={Math.ceil(bottom + dy)} label={label}><g transform={`translate(0 ${dy})`}>

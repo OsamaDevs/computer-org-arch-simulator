@@ -29,7 +29,7 @@ export const common = {
   'stage.7d': ['Decisions, loops, functions and the stack.', 'القرارات والحلقات والدوال والمكدس.'],
   'about.title': ['About this site', 'عن هذا الموقع'],
   'about.what': ['A study tool for CE2411 Computer Organization and Architecture. It runs in your browser and sends nothing to a server.', 'أداة دراسة لمقرر CE2411 تنظيم الحاسوب ومعماريته. تعمل داخل متصفحك ولا ترسل شيئًا إلى أي خادم.'],
-  'about.store': ['Your language, theme, last chapter and editor code are kept only on this device.', 'تُحفظ اللغة والمظهر وآخر فصل ونص المحرر على هذا الجهاز فقط.'],
+  'about.store': ['Your language, theme, last page, editor code and sheet answers are kept only on this device.', 'تُحفظ اللغة والمظهر وآخر صفحة ونص المحرر وإجابات الأوراق على هذا الجهاز فقط.'],
   'about.mars': ['The MIPS simulator runs MARS, by Pete Sanderson and Kenneth Vollmar, compiled to JavaScript in @specy/mips by Specy. Both use the MIT license below.', 'يشغّل محاكي MIPS برنامج MARS من تأليف Pete Sanderson و Kenneth Vollmar، بعد تحويله إلى JavaScript في حزمة @specy/mips من Specy. كلاهما برخصة MIT أدناه.'],
   'about.based': ['Chapters 1–5 follow the figures and tables used in the course, redrawn for this site. The course is based on M. Morris Mano, Computer System Architecture.', 'تتبع الفصول 1–5 أشكال المقرر وجداوله بعد إعادة رسمها لهذا الموقع. يعتمد المقرر على كتاب M. Morris Mano, Computer System Architecture.'],
   'about.lic': ['MIT License', 'رخصة MIT'],

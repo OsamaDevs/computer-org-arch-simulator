@@ -9,6 +9,12 @@ const row = async (p: Page, i: number) => { await p.locator('table.pick tbody tr
 const both = (...f: ((p: Page) => Promise<void>)[]) => async (p: Page) => { for (const g of f) await g(p); };
 export const ACTIONS: Record<string, Act> = {
   '/': { do: async () => {}, want: ['MIPS', 'ALU'] },
+  '/sheets': { do: async () => {}, want: ['MIPS', '10'] },
+  '/sheets/1': { do: async (p) => { await p.goto('/sheets/1#q7'); await p.locator('[data-k]').first().fill('10111010'); await p.getByTestId('hint').click(); await p.getByTestId('check').click(); }, want: ['11011101', 'R ← cir R', '1'] },
+  '/sheets/2': { do: async (p) => { await p.goto('/sheets/2#q3'); await p.locator('[data-k=s]').first().fill('IR ← M[AR]'); await p.getByTestId('check').first().click(); }, want: ['Fig. 5-4', 'IR'] },
+  '/sheets/3': { do: async (p) => { await p.goto('/sheets/3#q4'); await p.locator('[data-k=op]').first().fill('100000'); await p.getByTestId('check').first().click(); }, want: ['add $t1, $s2, $s5', 'R'] },
+  '/sheets/4': { do: async (p) => { await p.goto('/sheets/4#q2'); await p.getByTestId('solution').click(); await p.getByTestId('anyway').click(); }, want: ['$s4 = 16'] },
+  '/sheets/mixed': { do: async (p) => { await p.getByTestId('next').click(); }, want: ['5'] },
   '/about': { do: async () => {}, want: ['MARS', 'Pete Sanderson', 'Kenneth Vollmar', '@specy/mips', 'MIT'] },
   '/mips': { do: async (p) => { await p.getByTestId('step').click(); await p.getByTestId('step').click(); await p.getByTestId('step').click(); }, want: ['0x10010000 + 8 = 0x10010008', /\$t0.*(30|0x0000001e)/] },
   '/ch1/blocks': { do: (p) => tap(p, 0), want: ['ROM'] },

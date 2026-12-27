@@ -7,8 +7,9 @@ import { ch5 } from './ch5';
 import { ch6 } from './ch6';
 import { mips } from './mips';
 import { ch7 } from './ch7';
+import { sheets } from './sheets';
 export { glossary } from './common';
-export const dict = { ...common, ...ch1, ...ch2, ...ch3, ...ch4, ...ch5, ...ch6, ...ch7, ...mips };
+export const dict = { ...common, ...ch1, ...ch2, ...ch3, ...ch4, ...ch5, ...ch6, ...ch7, ...mips, ...sheets };
 /** Plain per-language dictionaries, used by the completeness test. */
 export const en = Object.fromEntries(Object.entries(dict).map(([k, v]) => [k, v[0]]));
 export const ar = Object.fromEntries(Object.entries(dict).map(([k, v]) => [k, v[1]]));

@@ -13,6 +13,7 @@ const pages: Record<Ch, Page> = {
   5: lazy(() => import('./pages/ch5')), 6: lazy(() => import('./pages/ch6')), 7: lazy(() => import('./pages/ch7')),
 };
 const Mips = lazy(() => import('./pages/mips'));
+const Sheets = lazy(() => import('./pages/sheets'));
 
 class Guard extends Component<{ children: ReactNode; at: string }, { bad: string | null }> {
   state = { bad: null as string | null };
@@ -47,22 +48,24 @@ function Chapter() {
     </div>
   );
 }
+const sheetName = (t: ReturnType<typeof useI18n>['t'], p: string) => { const m = /^\/sheets(?:\/(\w+))?$/.exec(p); return !m ? null : m[1] === 'mixed' ? t('sh.mixed') : m[1] ? t('sh.n', { n: m[1] }) : t('sh.title'); };
 function Missing() { const { t } = useI18n(); return <div className="wrap"><h1>{t('404.title')}</h1><p><Link to="/">{t('404.home')}</Link></p></div>; }
 
 export function App() {
   const { t, lang, setLang } = useI18n(); const loc = useLocation();
   useEffect(() => { window.scrollTo(0, 0); const m = /^\/ch(\d)\/([^/]+)/.exec(loc.pathname); const id = m && SIMS[+m[1] as Ch]?.find(([s]) => s === m[2])?.[1];
-    document.title = [id ? t(`${id}.title` as Key) : loc.pathname === '/mips' ? t('ch.mips') : null, t('app.name')].filter(Boolean).join(' | '); }, [loc.pathname, t]);
+    document.title = [id ? t(`${id}.title` as Key) : loc.pathname === '/mips' ? t('ch.mips') : sheetName(t, loc.pathname), t('app.name')].filter(Boolean).join(' | '); }, [loc.pathname, t]);
   return <>
     <a className="skip" href="#main">{t('app.skip')}</a>
-    <header className="top"><Link className="brand" to="/">{t('app.name')}</Link>
+    <header className="top"><Link className="brand" to="/" aria-label={t('app.name')}><span className="long">{t('app.name')}</span><span className="brief">CE2411</span></Link>
       <nav aria-label={t('nav.main')}>{CHAPTERS.map((c) => <NavLink key={c} to={`/ch${c}`} title={t(`ch.${c}` as Key)} aria-label={`${t('ch.n', { n: c })}: ${t(`ch.${c}` as Key)}`}>{c}</NavLink>)}</nav>
-      <NavLink className="tool" to="/mips">{t('nav.mips')}</NavLink>
+      <NavLink className="tool" to="/sheets">{t('nav.sheets')}</NavLink><NavLink className="tool" to="/mips">{t('nav.mips')}</NavLink>
       <button className="tool" data-testid="lang" lang={lang === 'en' ? 'ar' : 'en'} onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{t('nav.lang')}</button><Theme />
     </header>
     <main id="main"><Guard at={loc.pathname}><Routes>
       <Route path="/" element={<Home />} /><Route path="/about" element={<About />} />
       <Route path="/mips" element={<Suspense fallback={<p className="wrap" role="status">{t('load.wait')}</p>}><Mips /></Suspense>} />
+      {['/sheets', '/sheets/:n'].map((p) => <Route key={p} path={p} element={<Suspense fallback={<p className="wrap" role="status">{t('load.wait')}</p>}><Sheets /></Suspense>} />)}
       <Route path="/:ch" element={<Chapter />} /><Route path="/:ch/:slug" element={<Chapter />} /><Route path="*" element={<Missing />} />
     </Routes></Guard></main>
     <footer className="wrap foot"><Link to="/about">{t('nav.about')}</Link></footer>

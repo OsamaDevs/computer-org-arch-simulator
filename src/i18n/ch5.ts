@@ -15,6 +15,7 @@ export const ch5 = {
   'c5.fields.what': ['Memory size sets the address bits, registers set the register bits, and the rest is the opcode.', 'حجم الذاكرة يحدد بتات العنوان، وعدد المسجلات يحدد بتات المسجل، والباقي هو opcode.'],
   'c5.fields.word': ['Word size', 'حجم الكلمة'], 'c5.fields.mem': ['Memory words', 'كلمات الذاكرة'], 'c5.fields.regs': ['Registers', 'المسجلات'], 'c5.fields.ind': ['Indirect bit', 'بت العنونة غير المباشرة'], 'c5.fields.yes': ['Yes', 'نعم'], 'c5.fields.no': ['No', 'لا'],
   'c5.fields.now': ['{m} words need {a} address bits because 2^{a} = {n}. That leaves {op} bits for the opcode: up to {k} operations.', '{m} كلمة تحتاج {a} بت عنوان لأن 2^{a} = {n}. يبقى {op} بت لرمز العملية: حتى {k} عملية.'],
+  'c5.fields.mem2': ['The memory itself has {w} data inputs, one for each bit of a word. It has {a} address inputs, enough to name every word.', 'للذاكرة نفسها {w} مدخل بيانات، واحد لكل بت في الكلمة. ولها {a} مدخل عنوان، وهي تكفي لتحديد كل كلمة.'],
   'c5.fields.bad': ['These fields need {u} bits, but the word has only {w}.', 'تحتاج هذه الحقول إلى {u} بت، لكن الكلمة {w} بت فقط.'], 'c5.fields.addr': ['Address', 'العنوان'], 'c5.fields.reg': ['Register', 'المسجل'],
   'c5.machine.title': ['The full machine', 'الآلة كاملة'],
   'c5.machine.what': ['Each step is one clock pulse. Watch one word travel over the bus from its source to its destination.', 'كل خطوة هي نبضة ساعة واحدة. راقب كلمة واحدة تنتقل عبر الناقل (bus) من مصدرها إلى وجهتها.'],

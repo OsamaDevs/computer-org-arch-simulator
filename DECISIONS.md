@@ -52,6 +52,18 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **`shamt`** is the name used for the field the slides call `sa`.
 - **Editor comments** and the `Hex / Decimal / Binary` labels stay in English in Arabic mode.
 
+## Sheet choices
+- **Wording.** Questions are shortened. The numbers and the numbering are the paper's. The PDFs are not in the build.
+- **The solution waits for a try.** A first press on Full solution asks for a try; "Show me anyway" opens it. An empty Check does not count as a try.
+- **Status.** A part is done when Check passes, or when every line of the checklist is ticked. If the solution was opened first, it says "Solution opened" until a similar question is solved.
+- **Mixed practice** uses new numbers and does not change the progress of the sheets.
+- **MIPS answers are run**, on several inputs, and compared by registers and memory. A word after each array guards against one pass too many. The run stops after 4000 steps.
+- **Saved registers.** A function that changes `$s0`–`$s7` or `$sp` without restoring it is not accepted, even if the sum is right.
+- **Sheet 2 Q3** appears twice on the paper with two directions, so the site calls the second one "Q3 again".
+- **Sheet 3 Q4** asks for a comment. The site offers three comments to choose from, because free text is not graded.
+- **Sheet 4 Q4** follows the slide and passes `x` in `$a2`. Your own program may use another register, as long as both functions agree.
+- **Solved sheet programs** in Chapters 6 and 7 stay closed until the matching question was tried.
+
 ## Interface choices
 - **Dictionaries.** One source of `[English, Arabic]` pairs; the `en` and `ar` dictionaries are derived from it. A test fails on a missing text or a different set of live values.
 - **Sentence box headings.** "Before you start" until something has run, then "What just happened", then "Result" when the run is over. Pages without a clock say "Result" or "About this part".

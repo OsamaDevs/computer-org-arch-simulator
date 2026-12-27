@@ -2,7 +2,7 @@
 
 Every item of the specification (sections 5 and 6), its route and its tests.
 Every route is also covered by `e2e/site.spec.ts`: it is opened and operated at 360 × 800 and 1440 × 900, in English and Arabic.
-Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
+Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`, `sheets`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
 
 ## Chapter 1 — Digital logic circuits
 
@@ -107,3 +107,11 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`. The bugs B1�
 | ✓ | Functions, jal and jr, target = imm26 << 2 | `/ch7/functions` | mips: jump target is imm26 << 2; swap(v, 1) |
 | ✓ | The stack: push and pop | `/ch7/stack` | mips: every program … |
 | ✓ | Nested procedures, live stack frames, the forgotten $ra | `/ch7/nested` | mips: sumSquare(3, 5) = 14 and $sp is restored; forgetting to save $ra |
+
+## Practise the sheets
+
+| Done | Item | Route | Tests |
+|---|---|---|---|
+| ✓ | Overview with progress per sheet | `/sheets` | sheets.spec: progress is counted and stays after a reload |
+| ✓ | Sheets 1–4, one card per question, paper numbering, Check, Hint, First step, Full solution, similar question | `/sheets/1` … `/sheets/4` | sheets: every verified answer, generated numbers, over 150 named mistakes; sheets.spec: every question on both screens and in both languages |
+| ✓ | Mixed practice, five questions with new numbers | `/sheets/mixed` | sheets.spec: a whole set |

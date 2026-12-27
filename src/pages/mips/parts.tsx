@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { bin, group } from '../../engine/bits';
 import { explain } from '../../engine/mips/explain';
 import { decode, h32, REG, role, writtenOrder, type Decoded } from '../../engine/mips/isa';
@@ -9,7 +9,8 @@ import { save } from '../../store';
 import { Icon } from '../../ui/icons';
 import { Frame, Seg, type Phase } from '../../ui/kit';
 import type { Base } from '../ch5/data';
-import type { Flow, Program } from './programs';
+import { book } from '../sheets/progress';
+import type { Flow, Program as Prog } from './programs';
 import { useMips, type Mips, type View } from './useMips';
 
 export const fmt32 = (v: number, b: Base) => (b === 'hex' ? h32(v) : b === 'dec' ? String(v | 0) : group(bin(v, 32)));
@@ -102,7 +103,7 @@ export function FlowChart({ f, cur }: { f: Flow; cur?: string }) {
     {f.nodes.map((n) => { const p = P(n.id); const L = n.text.split('\n'); const on = cur === n.id; return <g key={n.id} className={'fb' + (on ? ' on' : '')} data-node={n.id} data-on={on || undefined}>{n.kind === 'dia' ? <path d={`M${p.x - p.w / 2} ${p.y}L${p.x} ${p.y - p.h / 2}L${p.x + p.w / 2} ${p.y}L${p.x} ${p.y + p.h / 2}z`} /> : <rect x={p.x - p.w / 2} y={p.y - p.h / 2} width={p.w} height={p.h} rx={n.kind === 'end' ? p.h / 2 : 3} />}{L.map((l, i) => <text key={i} x={p.x} y={p.y + 4.5 + (i - (L.length - 1) / 2) * 16} textAnchor="middle" className={l.length > 17 ? 'sm' : ''}>{l}</text>)}</g>; })}
   </Frame>;
 }
-export function ArrayView({ m, p }: { m: Mips; p: NonNullable<Program['array']> }) {
+export function ArrayView({ m, p }: { m: Mips; p: NonNullable<Prog['array']> }) {
   const s = m.ses.current, { snap, last } = m.view; if (!snap || !s) return null; const a0 = s.addr(p.label); if (a0 < 0) return null;
   const i = p.index ? snap.r[REG.indexOf(p.index as never)] : -1; const d = last ? decode(last.stmt.word) : null; const hit = d && d.f[0].v >= 32 ? (last!.before.r[d.rs] + d.imm - a0) / 4 : -1;
   return <section><h3 style={{ marginBottom: 6 }}><Txt k="mp.array" v={{ n: p.label }} terms={false} /></h3><div className="arr" dir="ltr">{Array.from({ length: p.n }, (_, j) => <div key={j} className={(j === i ? 'cur ' : '') + (j === hit ? 'hit' : '')}><small>{p.label}[{j}]</small><b>{s.word(a0 + 4 * j)}</b><small>{(a0 + 4 * j).toString(16)}</small><em>{j === i ? `${p.index === '$a1' ? 'k' : 'i'} = ${i}` : '\u00a0'}</em></div>)}</div></section>;
@@ -113,8 +114,19 @@ export function StackView({ m, names }: { m: Mips; names?: Record<number, string
   const d = last ? decode(last.stmt.word) : null; const hit = d && d.f[0].v >= 32 ? (last!.before.r[d.rs] + d.imm) >>> 0 : -1;
   return <section><h3 style={{ marginBottom: 6 }}>{t('mp.stackT')}</h3><p className="hint">{t('mp.high')}</p><div className="stk" dir="ltr" data-testid="stack">{over && <div className="live"><span>$sp →</span><code>{h32(sp)}</code><b>{s.word(sp)}</b><i /></div>}{rows.map((a) => <div key={a} className={(a >= sp && a < top ? 'live ' : 'free ') + (a === hit ? 'hit' : '')}><span>{a === sp ? '$sp →' : ''}</span><code>{h32(a)}</code><b>{names?.[top - a] === '$ra' ? h32(s.word(a)) : s.word(a)}</b><i>{a >= sp && a < top ? names?.[top - a] ?? '' : ''}</i></div>)}</div><p className="hint">↓ {t('mp.low')}</p></section>;
 }
-/** A slide program with its C code, flowchart, registers and memory, stepped by the real engine. */
-export function Lesson({ p, children, guard, alert }: { p: Program; children?: (m: Mips) => React.ReactNode; /** Stop the program when this becomes true. */ guard?: (s: Session) => boolean; /** Shown above the explanation. */ alert?: (m: Mips) => React.ReactNode }) {
+interface LessonProps { p: Prog; children?: (m: Mips) => React.ReactNode; /** Stop the program when this becomes true. */ guard?: (s: Session) => boolean; /** Shown above the explanation. */ alert?: (m: Mips) => React.ReactNode }
+/** Programs that are the answer to a sheet question: sheet, question, part. */
+const ANSWERS: Record<string, [number, string, string]> = { s3q2a: [3, 'q2', 'a'], s3q2b: [3, 'q2', 'b'], s3q3: [3, 'q3', 'a'], s3q5a: [3, 'q5', 'a'], s3q5b: [3, 'q5', 'b'], s3q5c: [3, 'q5', 'c'], s4if: [4, 'q1', 'a'], s4abs: [4, 'q1', 'b'], s4sq: [4, 'q1', 'c'], s4q2: [4, 'q2', 'a'], s4sum: [4, 'q3', 'a'], s4count: [4, 'q3', 'b'], s4leaf: [4, 'q5', 'a'], s4double: [4, 'q4', 'a'] };
+const ONE = new Set(['s3q3', 's4q2']); const opened = new Set<string>();
+const NOTES: Record<string, Key[]> = { s4sq: ['n.s4b0'], s4q2: ['n.s4t4'], s4count: ['n.s4c'], s4double: ['n.s4case', 'n.s4end', 'n.s4a2'] };
+/** A slide program with its C code, flowchart, registers and memory, stepped by the real engine. A solved sheet question stays closed until the student tried it. */
+export function Lesson(o: LessonProps) {
+  const { t } = useI18n(); const q = ANSWERS[o.p.id]; const [open, setOpen] = useState(() => !q || opened.has(o.p.id) || (book()[`s${q[0]}${q[1]}${q[2]}`] ?? 'new') !== 'new');
+  if (open) return <><Program {...o} />{NOTES[o.p.id]?.map((n) => <p className="note" style={{ marginTop: 10 }} key={n}><b>{t('sim.note')}</b> <Txt k={n} /></p>)}</>;
+  const name = `${t('sh.n', { n: q![0] })} ${q![1].toUpperCase()}${ONE.has(o.p.id) ? '' : q![2]}`;
+  return <section className="gate" data-testid="gate"><p><b><Txt k="sh.gate.t" v={{ q: name }} terms={false} /></b></p><p><Txt k="sh.gate.w" terms={false} /></p><div className="qbtns"><Link className="btn primary" to={`/sheets/${q![0]}#${q![1]}`}>{t('sh.gate.go')}</Link><button type="button" className="btn" data-testid="gate-open" onClick={() => { opened.add(o.p.id); setOpen(true); }}>{t('sh.anyway')}</button></div></section>;
+}
+function Program({ p, children, guard, alert }: LessonProps) {
   const { t } = useI18n(); const m = useMips(p.src, guard); const { view: v } = m; const [speed, setSpeed] = useState(2); const nav = useNavigate(); const line = v.last?.stmt.line, nx = v.next?.line; const at = line ? p.map[line] : undefined; const src = p.src.split('\n'); const pre = useRef<HTMLOListElement>(null);
   useEffect(() => { const el = pre.current, r = el?.querySelector<HTMLElement>('.cur'); if (el && r) el.scrollTop = r.offsetTop - el.clientHeight / 2; }, [line]);
   return <>
