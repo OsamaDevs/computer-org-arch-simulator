@@ -29,7 +29,7 @@ npx wrangler login     # once
 npm run deploy
 ```
 
-`npm run deploy` builds and runs `wrangler pages deploy dist --project-name ce2411-simulator`. To check the build locally first: `npx wrangler pages dev dist`.
+`npm run deploy` builds and runs `wrangler pages deploy dist --project-name computer-org-and-arch-simulator`. To check the build locally first: `npx wrangler pages dev dist`.
 
 ### Deploy from GitHub instead
 
