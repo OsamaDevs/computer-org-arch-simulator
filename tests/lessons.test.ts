@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { LESSON1 } from '../src/engine/lessons/ch1';
+import { LESSON2 } from '../src/engine/lessons/ch2';
+import { LESSON3 } from '../src/engine/lessons/ch3';
+import { LESSON4 } from '../src/engine/lessons/ch4';
 import { LESSON5 } from '../src/engine/lessons/ch5';
 import { LESSON6 } from '../src/engine/lessons/ch6';
 import { LESSON7 } from '../src/engine/lessons/ch7';
@@ -28,17 +32,18 @@ function rules(at: string, v: unknown): string[] {
   } return long;
 }
 
-describe.each<[5 | 6 | 7, Record<string, Lesson>, number]>([[5, LESSON5, 150], [6, LESSON6, 150], [7, LESSON7, 150]])('Chapter %i lessons', (ch, book, least) => {
+describe.each<[1 | 2 | 3 | 4 | 5 | 6 | 7, Record<string, Lesson>, number]>([[1, LESSON1, 150], [2, LESSON2, 150], [3, LESSON3, 150], [4, LESSON4, 150], [5, LESSON5, 150], [6, LESSON6, 150], [7, LESSON7, 150]])('Chapter %i lessons', (ch, book, least) => {
   const all = Object.entries(book);
   it('has one lesson for every page of the chapter, in the same order', () => expect(all.map(([k]) => k)).toEqual(SIMS[ch].map(([s]) => s)));
   it('has a short problem, 3 to 6 stops, one question to predict and three questions to check', () => {
     for (const [k, l] of all) { expect(l.problem.length, k).toBeLessThanOrEqual(3); if (k !== 'slow-motion') { expect(l.stops.length, k).toBeGreaterThanOrEqual(3); expect(l.stops.length, k).toBeLessThanOrEqual(6); } expect(l.parts.map((p) => p.id), k).toEqual(['1', '2', '3']); expect(l.guess.opts.length, k).toBeGreaterThan(1); expect(l.guess.want, k).toBeLessThan(l.guess.opts.length); expect(new Set(l.guess.opts.map((o) => JSON.stringify(o.l))).size, k).toBe(l.guess.opts.length); for (const s of l.sheets) expect(QUESTIONS.map((q) => q.id), k).toContain(s); }
   });
-  it('is written in both languages and in short sentences', () => { const long: string[] = []; for (const [k, l] of all) { const { parts, ...text } = l; long.push(...rules(k, text)); for (const p of parts) for (const s of [0, 1, 2]) long.push(...rules(`${k} ${p.id}#${s}`, p.build(s))); } expect([...new Set(long)]).toEqual([]); });
+  it('is written in both languages and in short sentences', () => { const long: string[] = []; for (const [k, l] of all) { const { parts, again, ...text } = l; long.push(...rules(k, [text, again?.t])); for (const p of parts) for (const s of [0, 1, 2]) long.push(...rules(`${k} ${p.id}#${s}`, p.build(s))); } expect([...new Set(long)]).toEqual([]); });
   it('accepts its own answers, for the first question and for every similar one', async () => { for (const [k, l] of all) for (const p of l.parts) for (const s of p.more ? seeds : [0]) { const w = p.build(s).work, r = await judgeAnswer(w, perfect(w)); expect(r.ok, `${k} ${p.id}#${s}: ${en(r)}`).toBe(true); } });
   it('never shows the numbers of the paper itself', () => { for (const [k, l] of all) for (const id of l.sheets) for (const d of QUESTIONS.find((q) => q.id === id)!.parts) for (const p of l.parts) for (const s of p.more ? seeds : [0]) if (d.build(0).work.t === 'grid') expect(JSON.stringify(p.build(s)), `${k} ${p.id}#${s} = ${id}${d.id}`).not.toBe(JSON.stringify(d.build(0))); });
   it('names the mistake for every known wrong value', () => { let n = 0; for (const [k, l] of all) for (const p of l.parts) for (const s of p.more ? seeds : [0]) for (const c of cells(p.build(s))) for (const [v, t] of c.traps ?? []) { const at = `${k} ${p.id}#${s} ${c.k}: ${v}`; if (v === c.want) throw new Error(`trap equals the answer: ${at}`); n++; expect(judge(c, v), at).not.toBeNull(); expect(t[0], at).not.toBe('Wrong'); } expect(n).toBeGreaterThan(least); });
-  it('has one scene for every stop', () => { if (ch > 5) for (const [k, l] of all) expect((l as Film).film.length, k).toBe(l.stops.length); });
+  it('links only to pages that exist', () => { const pages = Object.entries(SIMS).flatMap(([c, l]) => l.map(([z]) => `ch${c}/${z}`)); for (const [k, l] of all) { for (const p of l.again?.to ?? []) expect(pages, k).toContain(p); for (const q of l.sheets) expect(QUESTIONS.map((z) => z.id), k).toContain(q); } });
+  it('has one scene for every stop', () => { if (ch !== 5) for (const [k, l] of all) expect((l as Film).film.length, k).toBe(l.stops.length); });
 });
 
 describe('one instruction in slow motion', () => {

@@ -4,6 +4,7 @@ import { isCell, isTx } from '../../engine/sheets/make';
 import type { Answer, Cell, Grid, Lbl, Report, Work } from '../../engine/sheets/types';
 import { useI18n } from '../../i18n';
 import { Seg, useNarrow } from '../../ui/kit';
+import { Wiring } from '../wire/Board';
 import { L, pick, T } from './text';
 
 const Editor = lazy(() => import('../mips/Editor').then((m) => ({ default: m.Editor }))); const NONE: ReadonlySet<number> = new Set(); const NOERR: never[] = [];
@@ -52,6 +53,7 @@ export function Workspace({ work, w }: { work: Work; w: W }) {
     case 'rows': return <div className="qlines"><fieldset className={'rowpick ' + mark(w.r, 'rows')}><legend>{t('sh.rows')}</legend><div tabIndex={0} dir="ltr" role="group" aria-label={t('sh.rows')}>{TABLE.map((r, i) => <Tick key={i} k={'row' + i} on={on('rows', String(i))} set={() => w.set('rows', flip(w.a.rows, String(i)))}><b>{r.ctl}</b> <code>{r.micro}</code></Tick>)}</div></fieldset>
       <Line k="eq" label={<bdi dir="ltr">{work.out} =</bdi>} w={w} keys={["'", '+', '(', ')']} hold="" /></div>;
     case 'mips': return <div className="qcode"><div className="regmap" dir="ltr">{work.spec.map.map(([c, r]) => <span key={c + r}><b>{c}</b> {r}</span>)}</div><Suspense fallback={<p role="status">{t('load.wait')}</p>}><Editor value={w.a.src ?? work.spec.starter} onChange={(s) => w.set('src', s)} label={t('sh.code')} breaks={NONE} onBreaks={() => {}} errors={NOERR} /></Suspense><p className="hint">{t('sh.accept')}</p></div>;
+    case 'wire': return <Wiring spec={work.spec} a={w.a} set={w.set} />;
     case 'self': return work.how === 'write' ? <label className="qwrite"><span className="ql">{t('sh.write')}</span><textarea dir="auto" data-k="text" className="prose-t" rows={4} value={w.a.text ?? ''} onChange={(e) => w.set('text', e.target.value)} lang={lang} /></label> : <p className="drawit">{t('sh.draw')}</p>;
   }
 }

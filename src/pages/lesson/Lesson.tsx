@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Guess, Lesson } from '../../engine/lessons/types';
 import type { PartDef, Question, Tx } from '../../engine/sheets/types';
 import { Txt, useI18n, type Key } from '../../i18n';
+import { SIMS } from '../../registry';
 import { load, save } from '../../store';
 import { InLesson } from '../../ui/kit';
 import { PartView } from '../sheets/Part';
@@ -10,6 +11,8 @@ import { book } from '../sheets/progress';
 import { L, T } from '../sheets/text';
 
 const Lines = ({ l }: { l: Tx[] }) => <>{l.map((x, i) => <p key={i}><T x={x} /></p>)}</>;
+/** The name of the page behind a path such as ch4/bus. */
+const titleOf = (p: string) => { const [c, s] = p.split('/'); return `${(SIMS[+c[2] as keyof typeof SIMS] as readonly (readonly [string, string])[]).find(([z]) => z === s)![1]}.title` as Key; };
 const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
 
 /** One small guided example. Each stop lights one part and says why. */
@@ -30,7 +33,7 @@ function Predict({ g, demo }: { g: Guess; demo?: () => void }) {
     {ok && demo && <div className="qbtns"><button type="button" className="btn" data-testid="demo" onClick={demo}>{t('ls.demo')}</button></div>}</div>;
 }
 /** Three questions, one at a time, from the first idea to the level of the sheet. */
-function Check({ qid, parts, sheets }: { qid: string; parts: PartDef[]; sheets: Question[] }) {
+function Check({ qid, parts, sheets, meet }: { qid: string; parts: PartDef[]; sheets: Question[]; meet: Lesson['again'] }) {
   const { t } = useI18n(); const [n, setN] = useState(0); const [, again] = useState(0); const b = book(); const st = parts.map((p) => b[qid + p.id] ?? 'new'); const done = st.filter((s) => s === 'done').length;
   return <div className="chk"><p>{t('ls.three')}</p>
     <div className="chkbar" role="group" aria-label={t('ls.5')}>{parts.map((p, i) => <button key={p.id} type="button" className="btn" aria-pressed={n === i} data-testid={`cq${i + 1}`} onClick={() => setN(i)}><span>{t('ls.qn', { n: i + 1 })}</span>{st[i] === 'done' && <span className="mk yes" aria-label={t('sh.st.done')}>✓</span>}</button>)}<span className="qcount" data-testid="solved-n">{t('ls.solved', { n: done })}</span></div>
@@ -38,6 +41,7 @@ function Check({ qid, parts, sheets }: { qid: string; parts: PartDef[]; sheets: 
     {st[n] === 'done' && n < 2 && <div className="qbtns"><button type="button" className="btn primary" data-testid="cnext" onClick={() => setN(n + 1)}>{t('ls.nextq')}</button></div>}
     {done === 3 && <p className="qfb yes" data-testid="passed"><b>{t('ls.passed')}</b></p>}
     <div className="learn">{sheets.length > 0 ? <><b>{t('ls.sheets')}</b>{sheets.map((q) => <Link key={q.id} to={`/sheets/${q.sheet}#${q.id.slice(2)}`}><span>{t('sh.n', { n: q.sheet })} <L l={q.n} />: <L l={q.title} /></span></Link>)}</> : <span className="hint"><Txt k="ls.nosheet" /></span>}</div>
+    {meet && <div className="learn" data-testid="meet"><b>{t('ls.meet')}</b><p><T x={meet.t} /></p>{meet.to.map((p) => <Link key={p} to={'/' + p}><span><Txt k={titleOf(p)} terms={false} /></span></Link>)}</div>}
   </div>;
 }
 interface Props { id: string; qid: string; lesson: Lesson; sheets: Question[]; fig: (i: number) => ReactNode; say?: (i: number) => ReactNode; stops?: Tx[][]; /** Runs the predicted case in the simulator. */ demo?: () => void; children: ReactNode }
@@ -54,6 +58,6 @@ export function LessonPage({ id, qid, lesson: l, sheets, fig, say, stops = l.sto
       <section className="lpart" data-lp="watch"><H n={2} /><Watch stops={stops} after={l.after} fig={fig} say={say} onDone={toTry} /></section></>}
     <section className="lpart" data-lp="try" ref={tryRef}><H n={3} />{children}</section>
     <section className="lpart" data-lp="predict"><H n={4} /><Predict g={l.guess} demo={demo && (() => { demo(); toTry(); })} /></section>
-    <section className="lpart" data-lp="check"><H n={5} /><Check qid={qid} parts={l.parts} sheets={sheets} /></section>
+    <section className="lpart" data-lp="check"><H n={5} /><Check qid={qid} parts={l.parts} sheets={sheets} meet={l.again} /></section>
   </article></InLesson.Provider>;
 }

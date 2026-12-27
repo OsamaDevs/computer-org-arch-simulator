@@ -56,10 +56,10 @@ export function Sim({ id, children, now, table, presets, time, notes, legend, ex
   );
 }
 export type SigKind = 'data' | 'control' | 'address' | 'clock';
-export function Legend({ kinds }: { kinds: SigKind[] }) {
+export function Legend({ kinds, plain }: { kinds: SigKind[]; /** No values: the wires carry no 0 and 1. */ plain?: boolean }) {
   const { t } = useI18n();
   return <ul className="legend">{kinds.map((k) => <li key={k} className={'k-' + k}><svg viewBox="0 0 28 10" width="28" height="10" aria-hidden="true"><path d="M1 5H27" /></svg>{t(`sig.${k}` as Key)}</li>)}
-    <li><svg viewBox="0 0 60 12" width="60" height="12" aria-hidden="true" className="lv"><path className="on" d="M1 6H26" /><path className="off" d="M34 6H59" /></svg>{t('sig.level')}</li></ul>;
+    {!plain && <li><svg viewBox="0 0 60 12" width="60" height="12" aria-hidden="true" className="lv"><path className="on" d="M1 6H26" /><path className="off" d="M34 6H59" /></svg>{t('sig.level')}</li>}</ul>;
 }
 /** Bench mat with an SVG at full legible size; wide drawings scroll inside this frame, never the page. */
 export function Frame({ w, h, label, children, max, className, fit = 1 }: { /** Smallest scale the drawing may shrink to before it scrolls. */ fit?: number; w: number; h: number; label: string; children: ReactNode; max?: number; className?: string }) {
@@ -103,7 +103,7 @@ export function Table({ head, rows, cur, onPick, caption, split }: { head: React
   );
 }
 export function Seg<T extends string | number>({ label, value, options, onChange, ltr = true }: { label: string; value: T; options: { v: T; l: ReactNode }[]; onChange: (v: T) => void; ltr?: boolean }) {
-  return <div className="seg" role="group" aria-label={label}><span className="seglabel"><Lab s={label} /></span><span className="segbtns" dir={ltr ? 'ltr' : undefined}>{options.map((o) => <button key={o.v} aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.l}</button>)}</span></div>;
+  return <div className="seg" role="group" aria-label={label}><span className="seglabel"><Lab s={label} /></span><span className="segbtns" dir={ltr ? 'ltr' : undefined}>{options.map((o) => <button key={o.v} type="button" aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.l}</button>)}</span></div>;
 }
 /** Text entry that keeps the draft while it is invalid and says so. */
 export function Field({ label, value, onCommit, check, width, mono = true }: { label: ReactNode; value: string; onCommit: (s: string) => void; check?: (s: string) => boolean; width?: number; mono?: boolean }) {

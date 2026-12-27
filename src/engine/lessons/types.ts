@@ -8,5 +8,6 @@ export interface Lesson {
   /** Said after the last stop. */ after?: Tx[];
   guess: Guess;
   /** From easy to sheet level. */ parts: PartDef[];
+  /** Where this part returns later in the course, with links such as ch4/rtl. */ again?: { t: Tx; to: string[] };
   /** Questions of the sheets that need this lesson, such as s2q7. */ sheets: string[];
 }

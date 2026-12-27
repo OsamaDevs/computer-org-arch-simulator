@@ -26,4 +26,7 @@ export const sheets = {
   'sh.short': ['The wording is shortened. The numbers are the ones on the paper.', 'النص مختصر. الأعداد هي نفسها على الورق.'],
   'sh.gate.t': ['This program is the answer to {q}.', 'هذا البرنامج هو حل {q}.'], 'sh.gate.w': ['Try the question first. Then come back and watch the program run.', 'جرّب السؤال أولًا. ثم عد وشاهد البرنامج وهو يعمل.'], 'sh.gate.go': ['Try the question', 'جرّب السؤال'],
   'home.sheets': ['Practise the sheets', 'تدرّب على الأوراق'], 'home.sheets.d': ['Solve the four exercise sheets with hints and checked answers.', 'حل أوراق التمارين الأربع مع تلميحات وإجابات مُتحقق منها.'],
+  'w.tray': ['Parts', 'القطع'], 'w.and': ['AND gates', 'بوابات AND'], 'w.or': ['OR gates', 'بوابات OR'], 'w.reg': ['Register', 'المسجل'], 'w.adder': ['Adder', 'الجامع (Adder)'], 'w.board': ['Your drawing', 'رسمك'],
+  'w.empty': ['Choose the parts that you need. They appear on the board.', 'اختر القطع التي تحتاج إليها. ستظهر على اللوحة.'], 'w.from': ['Tap where a wire starts: a signal, a gate or OUT.', 'المس بداية السلك: إشارة أو بوابة أو OUT.'], 'w.to': ['The wire starts at {n}. Now tap where it ends.', 'يبدأ السلك من {n}. المس الآن نهايته.'],
+  'w.undo': ['Undo', 'تراجع'], 'w.clear': ['Clear the board', 'امسح اللوحة'], 'w.a.start': ['Wire starts at {n}', 'يبدأ السلك من {n}'], 'w.a.end': ['Wire ends at {n}', 'ينتهي السلك عند {n}'],
 } as const;

@@ -7,6 +7,7 @@ export const lesson = {
   'ls.choose': ['Think first. Then tap your answer.', 'فكّر أولًا ثم اضغط إجابتك.'], 'ls.right': ['Yes', 'نعم'], 'ls.demo': ['See it in the simulator', 'شاهده في المحاكي'],
   'ls.three': ['Three questions. The last one is at the level of the sheet.', 'ثلاثة أسئلة. السؤال الأخير بمستوى ورقة التمارين.'], 'ls.solved': ['{n} of 3 solved', 'حُلّ {n} من 3'], 'ls.passed': ['You can do this lesson by yourself.', 'تستطيع حل هذا الدرس بنفسك.'],
   'ls.qn': ['Question {n}', 'السؤال {n}'], 'ls.nextq': ['Next question', 'السؤال التالي'], 'ls.firstq': ['Back to the first question', 'عد إلى السؤال الأول'],
+  'ls.meet': ['You meet it again', 'ستقابله مرة أخرى'],
   'ls.sheets': ['The same idea on the sheets', 'الفكرة نفسها في أوراق التمارين'], 'ls.nosheet': ['The four sheets do not ask about this. The slides do.', 'لا تسأل الأوراق الأربع عن هذا. لكنه موجود في الشرائح.'],
   'ls.talks': ['talks', 'يتكلم'], 'ls.listens': ['listens', 'يستمع'], 'ls.who.t': ['Who talks?', 'من يتكلم؟'], 'ls.who.l': ['Who listens?', 'من يستمع؟'], 'ls.why': ['Why now?', 'لماذا الآن؟'],
   'ls.r.PC': ['next instruction', 'التعليمة التالية'], 'ls.r.AR': ['address for memory', 'العنوان للذاكرة'], 'ls.r.IR': ['the instruction', 'التعليمة'], 'ls.r.DR': ['the number', 'العدد'], 'ls.r.AC': ['the result', 'النتيجة'], 'ls.r.ALU': ['Adder and logic', 'الجمع والمنطق'], 'ls.r.M': ['Memory', 'الذاكرة'],
@@ -18,4 +19,5 @@ export const lesson = {
   'ls.s.log': ['What happened so far', 'ما حدث حتى الآن'], 'ls.s.pulse': ['Pulse', 'النبضة'], 'ls.s.transfer': ['Transfer', 'النقل'], 'ls.s.restart': ['Start again', 'ابدأ من جديد'], 'ls.s.empty': ['Each finished pulse will be written here.', 'ستُكتب هنا كل نبضة تنتهي.'],
   'ls.nobody': ['nobody', 'لا أحد'], 'ls.nothing': ['nothing', 'لا شيء'], 'ls.kbd': ['Keyboard', 'لوحة المفاتيح'], 'ls.switch': ['switch', 'المفتاح'], 'ls.bell': ['bell', 'الجرس'], 'ls.ask': ['interrupt', 'مقاطعة'], 'ls.iofig': ['Keyboard, flags, PC and the first two words of memory', 'لوحة المفاتيح والأعلام و PC وأول كلمتين في الذاكرة'],
   'ls.work': ['The addition column by column', 'الجمع عمودًا بعمود'], 'ls.carry': ['carry', 'الحمل'], 'ls.rowsome': ['Some rows of the control table', 'بعض صفوف جدول التحكم'],
+  'own.l': ['Steps', 'الخطوات'], 'own.me': ['I fill them in', 'أملؤها بنفسي'], 'own.show': ['Show them', 'أظهرها'], 'own.open': ['Show me', 'أظهر الحل'], 'own.wait': ['The simulator shows its steps after your answer.', 'يعرض المحاكي خطواته بعد إجابتك.'],
 } as const;

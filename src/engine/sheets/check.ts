@@ -3,7 +3,8 @@ import { applyControls, BUS, grade, newCpu, type Controls, type Cpu, type Reg } 
 import { DESIGNS, exclusive } from '../control';
 import { isScan, judgeRows, rowsOf } from '../method';
 import { evalNet } from '../net';
-import { evalAst, LogicError, parse, type Ast } from '../logic';
+import { judgeWires } from '../wiring';
+import { evalAst, LogicError, parse, table, varsOf, type Ast } from '../logic';
 import { REG } from '../mips/isa';
 import type { Bit } from '../bits';
 import { isCell, isTx, x } from './make';
@@ -26,8 +27,17 @@ const value = (c: Cell, s: string): string | null => {
   if (c.as === 'hex') { const h = v.replace(/^0x/i, '').toUpperCase(); return /^[0-9A-F]+$/.test(h) ? h.replace(/^0+(?=.)/, '').padStart(c.size ?? 1, '0') : null; }
   if (c.as === 'dec') return /^[+-]?\d+$/.test(v) ? String(Number(v)) : null; if (c.as === 'asm') return sameAsm(s); return tidy(s);
 };
+const size = (a: Ast): number => (a.t === 'var' ? 1 : a.t === 'not' ? size(a.a) : a.t === 'const' ? 1 : a.a.reduce((n, z) => n + size(z), a.t === 'or' ? a.a.length - 1 : 0));
+/** A simplified expression: the first cell with another value is named, and a right answer that is too long gets its own message. */
+function judgeSop(c: Cell, s: string): Tx | null {
+  const vars = c.vars!, bad = x(`Use only the letters ${vars.join(', ')}. Write + for OR and ' for NOT.`, `استخدم الحروف ${vars.join(', ')} فقط. اكتب + بمعنى OR و ' بمعنى NOT.`); let a: Ast; try { a = parse(tidy(s).replace(/^F\s*=/i, '')); } catch { return bad; } if (varsOf(a).some((v) => !vars.includes(v))) return bad;
+  const w = parse(c.want), f = table(w, vars), g = table(a, vars), m = f.findIndex((v, i) => v !== g[i]);
+  if (m >= 0) return x(`Cell ${m} must be ${f[m]}, but your expression gives ${g[m]} there.`, `يجب أن تكون الخلية ${m} مساوية ${f[m]}، لكن تعبيرك يعطي ${g[m]} هناك.`);
+  return size(a) > size(w) ? x('The value is right in every cell, but it can be shorter. Look for a bigger group.', 'القيمة صحيحة في كل خلية، لكن يمكن أن يكون التعبير أقصر. ابحث عن مجموعة أكبر.') : null;
+}
 /** Null when the cell is right, otherwise what to say. */
 export function judge(c: Cell, s: string): Tx | null {
+  if (c.as === 'sop') return judgeSop(c, s);
   const v = value(c, s); if (v === null) return BAD[c.as]; const want = c.as === 'asm' ? sameAsm(c.want) : c.want; if (v === want) return null;
   if (c.as === 'term' && (c.also?.test(v) || v.toLowerCase() === c.want.toLowerCase())) return null;
   if (c.as === 'bin' && v.length !== want.length && parseInt(v, 2) === parseInt(want, 2)) return x(`The value is right. This field has ${want.length} bits, so write all ${want.length} of them.`, `القيمة صحيحة. لهذا الحقل ${want.length} بتات، فاكتبها كلها.`);
@@ -135,7 +145,7 @@ function checkRows(w: Extract<Work, { t: 'rows' }>, a: Answer): Report {
 /** All kinds except programs. Written and drawn answers are marked by the student: every line of the checklist ticked. */
 export function check(w: Work, a: Answer): Report {
   switch (w.t) {
-    case 'grid': return checkGrid(w.grid, a); case 'cond': return checkCond(w, a); case 'transfer': return checkTransfer(w.want, a); case 'signals': return checkSignals(w.want, a); case 'order': return checkOrder(w, a); case 'rows': return checkRows(w, a);
+    case 'grid': return checkGrid(w.grid, a); case 'cond': return checkCond(w, a); case 'transfer': return checkTransfer(w.want, a); case 'signals': return checkSignals(w.want, a); case 'order': return checkOrder(w, a); case 'rows': return checkRows(w, a); case 'wire': return judgeWires(w.spec, a);
     case 'self': { const n = (a.ticks ? a.ticks.split(',') : []).filter(Boolean).length; return { ok: n === w.list.length, say: [] }; }
     case 'mips': throw new Error('programs are checked by running them');
   }

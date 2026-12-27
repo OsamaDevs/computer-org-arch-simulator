@@ -1,5 +1,6 @@
 /** The sheet questions as data: what is asked, what the student fills in, and how each answer is judged. No React here. */
 import type { Controls } from '../basic';
+import type { WireSpec } from '../wiring';
 /** One text in both languages. */
 export type Tx = readonly [en: string, ar: string];
 /** Something to say: a text pair, or a key of the site dictionary with its values. */
@@ -8,7 +9,8 @@ export type Say = Tx | { k: string; v?: Record<string, string | number> };
 export type Lbl = Tx | string;
 export type Trap = readonly [value: string, say: Tx];
 export interface Cell {
-  k: string; want: string; as: 'bin' | 'hex' | 'dec' | 'pick' | 'asm' | 'term';
+  k: string; want: string; as: 'bin' | 'hex' | 'dec' | 'pick' | 'asm' | 'term' | 'sop';
+  /** `sop` is a logic expression over these variables; every equal expression that is as short counts. */ vars?: string[];
   /** Digits (bin, hex) or a width in characters. */ size?: number;
   /** Choices of a `pick`; `want` is the index as text. */ opts?: Lbl[];
   /** Other spellings of a `term`. */ also?: RegExp;
@@ -16,7 +18,7 @@ export interface Cell {
   /** What to check when the value is wrong in another way. */ no: Tx;
   name: Lbl;
 }
-export type Fig = { f: 'swap'; ctl: [string, string]; a: string; b: string } | { f: 'cond'; v: [string, string, string]; a: string; b: string } | { f: 'mux'; y: string[] } | { f: 'gates'; id: string } | { f: 'stack'; cols: { h: Tx; sp: number; rows: string[] }[] };
+export type Fig = { f: 'wire'; spec: WireSpec } | { f: 'map'; n: number; cells: (0 | 1 | 'x')[]; groups: { care: number; val: number }[] } | { f: 'mux'; y: string[] } | { f: 'gates'; id: string } | { f: 'stack'; cols: { h: Tx; sp: number; rows: string[] }[] };
 export interface Grid { head?: Lbl[]; rows: (Lbl | Cell)[][]; /** This many rows form a trace table: a narrow screen shows them as columns. The rows after them stand below. */ turn?: number }
 export type Step = Tx | { code: string } | { fig: Fig } | { grid: { head?: Lbl[]; rows: Lbl[][]; turn?: number } };
 export interface PoolItem { text: string; ctl?: Controls; /** Why this can never be one pulse. */ bad?: Tx }
@@ -44,6 +46,7 @@ export type Work =
   | { t: 'order'; pool: PoolItem[]; goal: Goal }
   | { t: 'rows'; id: string; out: string }
   | { t: 'mips'; spec: MipsSpec }
+  | { t: 'wire'; spec: WireSpec }
   | { t: 'self'; how: 'write' | 'draw'; list: Tx[] };
 export interface Part {
   task: Tx[]; given?: { code?: string; grid?: { head?: Lbl[]; rows: Lbl[][] } };

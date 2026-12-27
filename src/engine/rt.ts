@@ -36,13 +36,14 @@ export const ALSU_ROWS: { sel: string; cin: string; f: string; name: string }[] 
   { sel: '0100', cin: '×', f: 'A ∧ B', name: 'AND' }, { sel: '0101', cin: '×', f: 'A ∨ B', name: 'OR' }, { sel: '0110', cin: '×', f: 'A ⊕ B', name: 'XOR' }, { sel: '0111', cin: '×', f: "A'", name: 'Complement A' }, { sel: '10××', cin: '×', f: 'shr A', name: 'Shift right' }, { sel: '11××', cin: '×', f: 'shl A', name: 'Shift left' }];
 export const alsuRow = (sel: number, cin: Bit) => (sel < 4 ? sel * 2 + cin : sel < 8 ? sel + 4 : sel < 12 ? 12 : 13);
 /** Register transfer playground: 8-bit registers and an 8-word memory. */
-export type RName = 'R1' | 'R2' | 'R3' | 'AR' | 'DR';
-export interface RT { R1: number; R2: number; R3: number; AR: number; DR: number; M: number[] }
+export type RName = 'R1' | 'R2' | 'R3' | 'AR' | 'BR' | 'DR';
+export interface RT { R1: number; R2: number; R3: number; AR: number; /** Only the statement of Sheet 1 Q4 uses it. */ BR?: number; DR: number; M: number[] }
 export type Dst = RName | 'M[AR]';
-export type Src = RName | 'M[AR]' | 'M[R3]' | 'R1 + R2' | 'R1 ∨ R2' | 'R1 − R2';
+export type Src = RName | 'M[AR]' | 'M[R3]' | 'R1 + R2' | 'AR + BR' | 'R1 ∨ R2' | 'R1 − R2';
 export interface Stmt { cond: string; ops: { d: Dst; s: Src }[] }
-export const read = (m: RT, s: Src): number => (s === 'M[AR]' ? m.M[m.AR & 7] : s === 'M[R3]' ? m.M[m.R3 & 7] : s === 'R1 + R2' ? (m.R1 + m.R2) & 255 : s === 'R1 ∨ R2' ? m.R1 | m.R2 : s === 'R1 − R2' ? (m.R1 + (~m.R2 & 255) + 1) & 255 : m[s as RName]);
-export const active = (cond: string, c: Record<string, Bit>) => evalAst(parse(cond), c) === 1;
+export const read = (m: RT, s: Src): number => (s === 'M[AR]' ? m.M[m.AR & 7] : s === 'M[R3]' ? m.M[m.R3 & 7] : s === 'R1 + R2' ? (m.R1 + m.R2) & 255 : s === 'AR + BR' ? (m.AR + (m.BR ?? 0)) & 255 : s === 'R1 ∨ R2' ? m.R1 | m.R2 : s === 'R1 − R2' ? (m.R1 + (~m.R2 & 255) + 1) & 255 : m[s as RName] ?? 0);
+/** T2 is one signal, not T times 2, so it gets a letter of its own for the parser. */
+export const active = (cond: string, c: Record<string, Bit>) => evalAst(parse(cond.replace(/T2/g, 't')), { ...c, t: c.T2 ?? 0 }) === 1;
 /** One clock edge: every source is read before any register changes. */
 export function edge(m: RT, p: Stmt[], c: Record<string, Bit>): RT { const n: RT = { ...m, M: [...m.M] }; for (const st of p) if (active(st.cond, c)) for (const o of st.ops) { const v = read(m, o.s); if (o.d === 'M[AR]') n.M[m.AR & 7] = v; else n[o.d as RName] = v; } return n; }
 export const stmtText = (s: Stmt) => `${s.cond}: ${s.ops.map((o) => `${o.d} ← ${o.s}`).join(', ')}`;

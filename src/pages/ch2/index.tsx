@@ -3,23 +3,32 @@ import { bin, bit, flipBit, not, type Bit } from '../../engine/bits';
 import { outputs } from '../../engine/net';
 import { DEC24N, dec24, dec38from24, DEC38, ENC83, MUX41, regNext, shiftNext, uniNext, wordsText } from '../../engine/seq';
 import { Txt, useI18n, type Key, type Msg } from '../../i18n';
-import { BitRow, Frame, Row, Seg, Sim, Table } from '../../ui/kit';
+import { BitRow, Frame, Row, Seg, Sim, Table, useDemo, type DemoRef } from '../../ui/kit';
+import { FilmPage } from '../lesson/Film';
+import { LESSON2 } from '../../engine/lessons/ch2';
+import { SHEET1 } from '../../engine/sheets/sheet1';
+import { SHEET2 } from '../../engine/sheets/sheet2';
 import { Net } from '../../ui/Net';
 import { Box, DFF, Gate, Pin, Tap, Text, Wire } from '../../ui/svg';
 import { phaseOf, TimeBar, useTimeline } from '../../ui/time';
 
-function Ic() {
+/** Every page can show the case of the prediction. */
+interface D { demo?: DemoRef }
+
+function Ic({ demo }: D) {
   const { t } = useI18n(); const [p, setP] = useState<'SOP' | 'DIP' | 'PGA'>('DIP'); const pins = Array.from({ length: 7 }, (_, i) => i);
+  useDemo(demo, () => { setP('PGA'); });
   return <Sim id="c2.ic" phase="about" now={{ k: `c2.ic.${p}` as Key }}><Seg label={t('c2.ic.pick')} value={p} onChange={setP} options={(['SOP', 'DIP', 'PGA'] as const).map((x) => ({ v: x, l: x }))} />
     <Frame w={330} h={230} label={p} max={560}><g className="ic">{p === 'DIP' ? <>{pins.map((i) => <g key={i}><path d={`M${64 + i * 32} 88v-14h10v14M${64 + i * 32} 138v48l5 10l5-10v-48`} /></g>)}<rect x={50} y={88} width={232} height={52} rx={3} /><path d="M50 106a8 8 0 0 1 0 16" /></> : p === 'SOP' ? <>{pins.map((i) => <path key={i} d={`M${84 + i * 26} 76v-10h-3v-14h12v24M${84 + i * 26} 152v10h-3v14h12v-24`} />)}<rect x={70} y={76} width={190} height={76} rx={3} /><circle cx={84} cy={138} r={4} /></> : <><path d="M165 20L300 88L165 156L30 88z" /><path d="M165 52L236 88L165 124L94 88z" />{Array.from({ length: 11 }, (_, i) => <path key={i} d={`M${42 + i * 12} ${95 + i * 6}v34M${288 - i * 12} ${95 + i * 6}v34`} />)}</>}
       <rect className="die" x={p === 'PGA' ? 147 : 140} y={p === 'PGA' ? 78 : 104} width={36} height={20} /></g><Text x={p === 'PGA' ? 165 : 158} y={p === 'PGA' ? 92 : 118} c="sm">chip</Text><Text x={165} y={222} c="ttl">{p === 'DIP' ? '14 pins' : p === 'SOP' ? 'Small Outline Package' : 'Pin Grid Array'}</Text></Frame></Sim>;
 }
-function Decoder() {
+function Decoder({ demo }: D) {
   const { t } = useI18n(); const [k, setK] = useState(1); const [a, setA] = useState(5); const [E, setE] = useState<Bit>(1); const w = k === 2 ? 2 : 3, x = a & (2 ** w - 1); const N = 2 ** w; const two = dec38from24(x);
   const now: Msg = k === 1 ? (E ? { k: 'c2.dec.on', v: { a: bin(x, 3), d: x } } : { k: 'c2.dec.off' }) : k === 2 ? (E ? { k: 'c2.dec.noff' } : { k: 'c2.dec.non', v: { a: bin(x, 2), d: x } }) : { k: 'c2.dec.two', v: { e: bit(x, 2), w: t(x > 3 ? 'c2.dec.low' : 'c2.dec.up'), a: bin(x & 3, 2), d: x } };
   const f = (n: string) => (n === 'E' ? setE(not(E)) : setA(flipBit(x, +n[1]))); const outs = Array.from({ length: N }, (_, i) => N - 1 - i); const ins = Array.from({ length: w }, (_, i) => 'A' + (w - 1 - i));
   const row = (i: number) => { const v = Object.fromEntries(ins.map((n) => [n, bit(i, +n[1])])); return k === 3 ? outs.map((o) => dec38from24(i)[o]) : outs.map((o) => outputs(k === 1 ? DEC38 : DEC24N, { ...v, E: k === 1 ? 1 : 0 })['D' + o]); };
   const pick = (kk: number, aa: number, ee: Bit) => { setK(kk); setA(aa); setE(ee); }; const rows: React.ReactNode[][] = Array.from({ length: N }, (_, i) => [...(k < 3 ? [k === 1 ? 1 : 0] : []), ...ins.map((n) => bit(i, +n[1])), ...row(i)]); if (k < 3) rows.push([k === 1 ? 0 : 1, ...ins.map(() => 'x'), ...outs.map(() => (k === 1 ? 0 : 1))]); const dis = (k === 1 && !E) || (k === 2 && !!E);
+  useDemo(demo, () => { pick(1, 7, 1); });
   return <Sim id="c2.dec" legend={['data']} now={now} notes={k === 3 ? ['n.fig23'] : undefined} presets={[{ label: '3-to-8: A = 101', run: () => pick(1, 5, 1) }, { label: '3-to-8: E = 0', run: () => pick(1, 5, 0) }, { label: 'NAND: A = 10', run: () => pick(2, 2, 0) }]}
     table={<Table caption={t('tab.truth')} head={[...(k < 3 ? ['E'] : []), ...ins, ...outs.map((o) => 'D' + o)]} split={w + (k < 3 ? 1 : 0)} rows={rows} cur={dis ? N : x} onPick={(i) => { if (i === N) setE(k === 1 ? 0 : 1); else { setA(i); setE(k === 2 ? 0 : 1); } }} />}>
     <Seg label={t('c2.dec.kind')} value={k} onChange={(v) => pick(v, v === 2 ? 2 : 5, v === 2 ? 0 : 1)} options={[1, 2, 3].map((v) => ({ v, l: t(`c2.dec.k${v}` as Key) }))} />
@@ -30,21 +39,24 @@ function Decoder() {
       {[[1, 44], [0, 80], [2, 296]].map(([i, y]) => <Pin key={i} x={30} y={y} v={bit(x, i)} name={'A' + i} at={i === 0 ? 'bottom' : 'top'} onFlip={() => setA(flipBit(x, i))} />)}</Frame>}
   </Sim>;
 }
-function Encoder() {
+function Encoder({ demo }: D) {
   const { t } = useI18n(); const [d, setD] = useState(6); const v = { ['D' + d]: 1 as Bit };
+  useDemo(demo, () => { setD(0); });
   return <Sim id="c2.enc" legend={['data']} now={[{ k: 'c2.enc.now', v: { d, a: bin(d, 3) } }, { k: 'c2.enc.one' }]} presets={[3, 6, 0].map((i) => ({ label: `D${i} = 1`, run: () => setD(i) }))} table={<Table caption={t('tab.truth')} head={[...ENC83.inputs, 'A2', 'A1', 'A0']} split={8} cur={d} onPick={setD} rows={Array.from({ length: 8 }, (_, i) => { const o = outputs(ENC83, { ['D' + i]: 1 }); return [...ENC83.inputs.map((n) => (n === 'D' + i ? 1 : 0)), o.A2, o.A1, o.A0]; })} />}>
     <Net net={ENC83} vals={v} onFlip={(n) => setD(+n[1])} label={t('c2.enc.title')} /><p className="pulse">A0 = D1 + D3 + D5 + D7<br />A1 = D2 + D3 + D6 + D7<br />A2 = D4 + D5 + D6 + D7</p></Sim>;
 }
-function Mux() {
+function Mux({ demo }: D) {
   const { t } = useI18n(); const [v, setV] = useState<Record<string, Bit>>({ S1: 1, S0: 0, I0: 0, I1: 0, I2: 1, I3: 0 }); const i = v.S1 * 2 + v.S0;
+  useDemo(demo, () => { setV({ S1: 1, S0: 1, I0: 1, I1: 1, I2: 1, I3: 0 }); });
   return <Sim id="c2.mux" legend={['data', 'control']} now={{ k: 'c2.mux.now', v: { s: `${v.S1}${v.S0}`, i, v: v['I' + i] } }} presets={[1, 2, 3].map((k) => ({ label: `S1S0 = ${bin(k, 2)}, I${k} = 1`, run: () => setV({ S1: bit(k, 1), S0: bit(k, 0), I0: 0, I1: 0, I2: 0, I3: 0, ['I' + k]: 1 }) }))} table={<Table caption={t('tab.func')} head={['S1', 'S0', 'Y']} split={2} cur={i} rows={[0, 1, 2, 3].map((k) => [bit(k, 1), bit(k, 0), 'I' + k])} onPick={(k) => setV({ ...v, S1: bit(k, 1), S0: bit(k, 0) })} />}>
     <Net net={MUX41} vals={v} onFlip={(n) => setV({ ...v, [n]: not(v[n]) })} label={t('c2.mux.title')} kind={(n) => (n[0] === 'S' ? 'control' : 'data')} focus={['S1', 'S0', "S1'", "S0'", 'I' + i, 'g' + i, 'y']} /></Sim>;
 }
 interface RS { q: number; d: number; load: Bit; clear: Bit; gated: Bit }
-function Register() {
+function Register({ demo }: D) {
   const { t } = useI18n(); const [par, setPar] = useState(0); const tl = useTimeline<RS>({ q: 0b0110, d: 0b1010, load: 0, clear: 0, gated: 1 }, (s) => ({ ...s, q: regNext(s.q, s, !!par) })); const s = tl.s; const set = (o: Partial<RS>) => tl.commit({ ...s, ...o });
   const now: Msg = s.clear ? { k: 'c2.reg.n.clear' } : par ? { k: s.load ? 'c2.reg.n.par' : 'c2.reg.n.hold', v: { i: bin(s.d, 4), a: bin(s.q, 4) } } : { k: s.gated ? 'c2.reg.n.load' : 'c2.reg.n.inh', v: { i: bin(s.d, 4), a: bin(s.q, 4) } };
   const rows = par ? [['1', 'x', 'A ← 0'], ['0', '0', 'A ← A'], ['0', '1', 'A ← I']] : [['1', 'x', 'A ← 0'], ['0', '0', 'A ← A'], ['0', '1', 'A ← I']]; const P = 88; const nq = not(s.load);
+  useDemo(demo, () => { setPar(1); tl.load({ q: 6, d: 10, load: 0, clear: 0, gated: 1 }); });
   return <Sim id="c2.reg" legend={['data', 'control', 'clock']} now={now} phase={phaseOf(tl)} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />} presets={[{ label: 'I = 1010', run: () => tl.load({ q: 6, d: 10, load: 1, clear: 0, gated: 1 }) }, { label: 'Load = 0', run: () => { setPar(1); tl.load({ q: 6, d: 10, load: 0, clear: 0, gated: 1 }); } }, { label: 'Clear = 1', run: () => tl.load({ q: 6, d: 10, load: 0, clear: 1, gated: 1 }) }]}
     table={<Table caption={t('c2.reg.tab')} head={['Clear', par ? 'Load' : 'Clock', '']} split={2} rows={rows} cur={s.clear ? 0 : (par ? s.load : s.gated) ? 2 : 1} onPick={(i) => set({ clear: i === 0 ? 1 : 0, ...(i ? (par ? { load: (i - 1) as Bit } : { gated: (i - 1) as Bit }) : {}) })} />}>
     <Seg label={t('c2.reg.kind')} value={par} ltr={false} onChange={setPar} options={[{ v: 0, l: <Txt k="c2.reg.k1" terms={false} /> }, { v: 1, l: <Txt k="c2.reg.k2" terms={false} /> }]} />
@@ -58,8 +70,9 @@ function Register() {
     <Row><BitRow label="I" name="I" value={s.d} n={4} onChange={(d) => set({ d })} /><BitRow label="Clear" name="Clear" kind="control" value={s.clear} n={1} onChange={(c) => set({ clear: c as Bit })} />{par ? <BitRow label="Load" name="Load" kind="control" value={s.load} n={1} onChange={(c) => set({ load: c as Bit })} /> : <Seg label={t('c2.reg.gate')} value={s.gated} ltr={false} onChange={(g) => set({ gated: g })} options={[{ v: 1, l: t('c2.on') }, { v: 0, l: t('c2.off') }]} />}</Row>
   </Sim>;
 }
-function Shift() {
+function Shift({ demo }: D) {
   const { t } = useI18n(); type S = { q: number; si: Bit; out: string; log: [number, Bit][] }; const init: S = { q: 0b1011, si: 0, out: '', log: [] }; const tl = useTimeline<S>(init, (s) => { const n = shiftNext(s.q, s.si); return { ...s, q: n.q, out: s.out + n.out, log: [...s.log, [n.q, n.out]] }; }); const s = tl.s;
+  useDemo(demo, () => { tl.load({ q: 8, si: 1, out: '', log: [] }); });
   return <Sim id="c2.shift" legend={['data', 'clock']} now={[{ k: 'c2.shift.now', v: { q: bin(s.q, 4), si: s.si, o: s.q & 1 } }, ...(s.out ? [{ k: 'c2.shift.out', v: { b: s.out } } as Msg] : [])]} phase={phaseOf(tl)} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />} presets={[{ label: '1011, SI = 0', run: () => tl.load(init) }, { label: '0000, SI = 1', run: () => tl.load({ q: 0, si: 1, out: '', log: [] }) }]}
     table={<Table caption={t('c2.shift.tab')} head={[t('c2.shift.pulse'), 'A3 A2 A1 A0', 'SO']} cur={s.log.length} rows={[['0', bin(tl.s.log.length ? parseInt(startOf(s), 2) : s.q, 4).split('').join(' '), ''], ...s.log.map(([q, o], i) => [i + 1, bin(q, 4).split('').join(' '), o])]} />}>
     <Frame w={344} h={156} label="Fig. 2-8" max={620}>{[3, 2, 1, 0].map((i, k) => { const x = 52 + k * 68, q = bit(s.q, i), d = k ? bit(s.q, i + 1) : s.si; return <g key={i}><Wire v={d} p={[[k ? x - 20 : 35, 58], [x, 58]]} arrow /><DFF x={x} y={44} w={48} q={q} /><Text x={x + 24} y={34}>A{i}</Text><Wire k="clock" p={[[x - 8, 134], [x - 8, 86], [x, 86]]} dots={k < 3 ? [[x - 8, 134]] : undefined} /></g>; })}<Wire v={bit(s.q, 0)} p={[[304, 58], [316, 58]]} /><Pin x={22} y={58} v={s.si} name="SI" at="top" onFlip={() => tl.commit({ ...s, si: not(s.si) })} /><Pin x={329} y={58} v={bit(s.q, 0)} name="SO" at="top" /><Wire k="clock" p={[[44, 134], [248, 134]]} /><Text x={40} y={138} a="end" c="sm">Clock</Text></Frame>
@@ -67,8 +80,9 @@ function Shift() {
 }
 /** The word before the first pulse, recovered from what shifted out. */
 const startOf = (s: { q: number; out: string; log: [number, Bit][] }) => (bin(s.q, 4) + [...s.out].reverse().join('')).slice(-4);
-function Universal() {
+function Universal({ demo }: D) {
   const { t } = useI18n(); type S = { q: number; s: number; r: Bit; l: Bit; d: number; c: Bit }; const tl = useTimeline<S>({ q: 0b1001, s: 1, r: 1, l: 0, d: 0b0110, c: 0 }, (s) => ({ ...s, q: uniNext(s.q, s.s, s.r, s.l, s.d, s.c) })); const s = tl.s, set = (o: Partial<S>) => tl.commit({ ...s, ...o }); const n = uniNext(s.q, s.s, s.r, s.l, s.d, s.c), sel = uniNext(s.q, s.s, s.r, s.l, s.d, 0);
+  useDemo(demo, () => { tl.load({ q: 3, s: 2, r: 0, l: 0, d: 6, c: 0 }); });
   return <Sim id="c2.uni" legend={['data', 'control', 'clock']} notes={['n.s1s2']} now={s.c ? { k: 'c2.uni.c' } : { k: `c2.uni.${s.s}` as Key, v: { n: bin(n, 4) } }} phase={phaseOf(tl)} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />} presets={[{ label: 'S1S2 = 01: 1001', run: () => tl.load({ q: 9, s: 1, r: 1, l: 0, d: 6, c: 0 }) }, { label: 'S1S2 = 10: 1001', run: () => tl.load({ q: 9, s: 2, r: 0, l: 1, d: 6, c: 0 }) }, { label: 'S1S2 = 11: I = 0110', run: () => tl.load({ q: 9, s: 3, r: 0, l: 0, d: 6, c: 0 }) }]}
     table={<Table caption={t('tab.func')} head={['S1', 'S2', '']} split={2} cur={s.s} onPick={(i) => set({ s: i })} rows={[0, 1, 2, 3].map((i) => [bit(i, 1), bit(i, 0), t(`c2.uni.a${i}` as Key)])} />}>
     <Frame w={344} h={282} label={t('c2.uni.title')} max={600}>{[3, 2, 1, 0].map((i, k) => { const x = 16 + k * 82, q = bit(s.q, i), D = bit(sel, i); const src: [string, Bit][] = [['I' + i, bit(s.d, i)], [i ? 'A' + (i - 1) : 'SL', i ? bit(s.q, i - 1) : s.l], [i < 3 ? 'A' + (i + 1) : 'SR', i < 3 ? bit(s.q, i + 1) : s.r], ['A' + i, q]];
@@ -78,10 +92,11 @@ function Universal() {
 }
 interface MS { k: number; n: number; w: number[]; a: number; d: number; op: 'read' | 'write'; ph: number; out: number | null }
 const seed = (k: number, n: number) => Array.from({ length: 2 ** k }, (_, i) => (i * 37 + 9) % 2 ** n);
-function Memory() {
+function Memory({ demo }: D) {
   const { t } = useI18n(); const [K, setK] = useState(16); const done = (s: MS) => s.ph >= (s.op === 'read' ? 2 : 3); const init: MS = { k: 3, n: 4, w: seed(3, 4), a: 5, d: 0b1100, op: 'write', ph: 0, out: null };
   const tl = useTimeline<MS>(init, (s) => { const ph = s.ph + 1, last = ph === (s.op === 'read' ? 2 : 3); return { ...s, ph, w: last && s.op === 'write' ? s.w.map((x, i) => (i === s.a ? s.d : x)) : s.w, out: last && s.op === 'read' ? s.w[s.a] : null }; }, done); const s = tl.s, set = (o: Partial<MS>) => tl.commit({ ...s, ph: 0, out: null, ...o }); const fin = done(s), rd = s.op === 'read';
   const now: Msg = s.ph === 0 ? { k: 'c2.mem.0', v: { w: 2 ** s.k, n: s.n } } : s.ph === 1 ? { k: 'c2.mem.1', v: { a: bin(s.a, s.k), d: s.a } } : rd ? { k: 'c2.mem.r2', v: { b: bin(s.w[s.a], s.n) } } : { k: s.ph === 2 ? 'c2.mem.w2' : 'c2.mem.w3', v: { b: bin(s.d, s.n), d: s.a } };
+  useDemo(demo, () => { setK(10); });
   return <Sim id="c2.mem" legend={['data', 'control', 'address']} notes={['n.hexcol']} now={now} phase={phaseOf(tl)} time={<TimeBar tl={tl} />} presets={[{ label: 'Write 1100 at 101', run: () => tl.load(init) }, { label: 'Read 010', run: () => tl.load({ ...init, op: 'read', a: 2 }) }, { label: 'k = 16: 64K', run: () => setK(16) }]}
     table={<><Table caption={t('c2.mem.words')} head={['Dec', t('c2.mem.addr'), t('mp.word')]} cur={s.ph ? s.a : undefined} onPick={(a) => set({ a })} rows={s.w.map((x, i) => [i, bin(i, s.k), bin(x, s.n)])} /><section className="panel"><h3>{t('c2.mem.size')}</h3><label className="field"><span>k = {K}</span><input type="range" min={1} max={32} value={K} onChange={(e) => setK(+e.target.value)} /></label><p data-testid="size"><Txt k="c2.mem.is" v={{ k: K, n: (2 ** K).toLocaleString('en'), w: wordsText(K), m: (2 ** K - 1).toLocaleString('en') }} terms={false} /></p></section></>}>
     <Frame w={340} h={220} label="Fig. 2-12" max={560}><Box x={150} y={62} w={150} h={96} title="Memory unit" sub={`${2 ** s.k} × ${s.n}`} on={fin} /><Wire v={!rd && s.ph > 1} p={[[225, 22], [225, 62]]} arrow /><Text x={218} y={36} a="end" c="sm">data input {!rd && s.ph > 1 ? bin(s.d, s.n) : ''}</Text><Text x={232} y={50} a="start" c="sm">n = {s.n}</Text><Wire k="address" v={s.ph > 0} p={[[72, 82], [150, 82]]} arrow /><Text x={8} y={76} a="start" c="sm">address (k = {s.k})</Text><Text x={66} y={92} a="end" c="ttl">{s.ph ? bin(s.a, s.k) : ''}</Text><Wire k="control" v={rd && fin} p={[[72, 114], [150, 114]]} arrow /><Text x={66} y={118} a="end">Read</Text><Wire k="control" v={!rd && fin} p={[[72, 142], [150, 142]]} arrow /><Text x={66} y={146} a="end">Write</Text><Wire v={s.out !== null} p={[[225, 158], [225, 200]]} arrow /><Text x={218} y={180} a="end" c="sm">data output {s.out !== null ? bin(s.out, s.n) : ''}</Text><Text x={232} y={194} a="start" c="sm">n = {s.n}</Text></Frame>
@@ -90,8 +105,9 @@ function Memory() {
     <Row><Seg label={t('c2.mem.k')} value={s.k} onChange={(k) => tl.load({ ...s, k, w: seed(k, s.n), a: s.a % 2 ** k, ph: 0, out: null })} options={[2, 3, 4].map((v) => ({ v, l: v }))} /><Seg label={t('c2.mem.n')} value={s.n} onChange={(n) => tl.load({ ...s, n, w: seed(s.k, n), d: s.d % 2 ** n, ph: 0, out: null })} options={[4, 8].map((v) => ({ v, l: v }))} /></Row></Sim>;
 }
 const TYPES = [['RAM', 'ram'], ['NV-RAM', 'nv'], ['Mask ROM', 'mask'], ['OTPROM', 'otp'], ['UVEPROM', 'uv'], ['EEPROM', 'ee'], ['Flash ROM', 'fl']] as const;
-function Rom() {
+function Rom({ demo }: D) {
   const { t } = useI18n(); const [w, setW] = useState(() => Array.from({ length: 8 }, (_, i) => (i * i) & 15)); const [a, setA] = useState(3); const [ty, setTy] = useState(-1); const y = (i: number) => 32 + i * 32, x = (b: number) => 206 + (3 - b) * 34;
+  useDemo(demo, () => { setTy(0); });
   return <Sim id="c2.rom" legend={['data', 'address']} notes={['n.romout']} now={ty >= 0 ? { k: `c2.t.${TYPES[ty][1]}` as Key } : [{ k: 'c2.rom.now', v: { a: bin(a, 3), d: a, b: bin(w[a], 4) } }, { k: 'c2.rom.prog' }]}
     presets={[{ label: t('c2.rom.sq'), run: () => { setW(w.map((_, i) => (i * i) & 15)); setTy(-1); } }, { label: t('c2.rom.fa'), run: () => { setW(w.map((_, i) => bit(i, 0) + bit(i, 1) + bit(i, 2))); setTy(-1); } }, { label: t('c2.rom.clear'), run: () => { setW(w.map(() => 0)); setTy(-1); } }]}
     table={<><Table caption={t('tab.truth')} head={['A2', 'A1', 'A0', 'D3', 'D2', 'D1', 'D0']} split={3} cur={a} onPick={(i) => { setA(i); setTy(-1); }} rows={w.map((v, i) => [...bin(i, 3), ...bin(v, 4)])} /><section className="try"><h3>{t('c2.rom.types')}</h3><div className="chips" dir="ltr">{TYPES.map(([l], i) => <button key={l} className="chip" aria-pressed={ty === i} onClick={() => setTy(i)}>{l}</button>)}</div></section></>}>
@@ -99,5 +115,5 @@ function Rom() {
       {w.map((_, i) => <g key={i}><Wire v={i === a} p={[[154, y(i)], [322, y(i)]]} /><text className={'sm' + (i === a ? ' ttl' : ' mut')} x={166} y={y(i) - 5}>{i}</text></g>)}{[3, 2, 1, 0].map((b) => <g key={b}><Wire v={bit(w[a], b)} p={[[x(b), 20], [x(b), 292]]} /><Wire v={bit(w[a], b)} p={[[x(b), 292], [x(b), 312]]} arrow /><Pin x={x(b)} y={325} v={bit(w[a], b)} name={'D' + b} at="none" /><Text x={x(b)} y={350} c="sm">D{b}</Text></g>)}
       {w.map((v, i) => [3, 2, 1, 0].map((b) => <Tap key={`${i}${b}`} on={bit(v, b) === 1} label={t('c2.rom.fuse', { a: bin(i, 3), b, v: bit(v, b) })} run={() => { setW(w.map((z, j) => (j === i ? flipBit(z, b) : z))); setTy(-1); }}><rect className="hit" x={x(b) - 17} y={y(i) - 16} width={34} height={32} />{bit(v, b) ? <circle className={'fuse' + (i === a ? ' on' : '')} cx={x(b)} cy={y(i)} r={6} /> : <circle className="blown" cx={x(b)} cy={y(i)} r={4} />}</Tap>))}</Frame></Sim>;
 }
-const MAP: Record<string, () => React.ReactNode> = { ic: () => <Ic />, decoder: () => <Decoder />, encoder: () => <Encoder />, multiplexer: () => <Mux />, register: () => <Register />, 'shift-register': () => <Shift />, 'universal-shift': () => <Universal />, memory: () => <Memory />, rom: () => <Rom /> };
-export default function Ch2({ slug }: { slug: string }) { return MAP[slug]?.() ?? null; }
+const MAP: Record<string, (d: DemoRef) => React.ReactNode> = { ic: (d) => <Ic demo={d} />, decoder: (d) => <Decoder demo={d} />, encoder: (d) => <Encoder demo={d} />, multiplexer: (d) => <Mux demo={d} />, register: (d) => <Register demo={d} />, 'shift-register': (d) => <Shift demo={d} />, 'universal-shift': (d) => <Universal demo={d} />, memory: (d) => <Memory demo={d} />, rom: (d) => <Rom demo={d} /> };
+export default function Ch2({ slug }: { slug: string }) { return MAP[slug] ? <FilmPage ch={2} slug={slug} films={LESSON2} sheet={[...SHEET1, ...SHEET2]} sim={MAP[slug]} /> : null; }
