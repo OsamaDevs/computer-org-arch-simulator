@@ -20,9 +20,10 @@ export function Net({ net, vals, onFlip, label, kind = () => 'data', fixed = [],
   const gid = new Map(net.gates.map((g) => [g.id, g]));
   const used = new Set(net.gates.flatMap((g) => g.in).concat(net.outs.map((o) => o.from)));
   const top = ff.length ? 78 + ff.length * 10 : 62;
+  const many = net.inputs.length > 8; // long input lists sit closer together, so the whole circuit fits a laptop
   let x = nr ? 20 : 26;
   const rail: Record<string, number> = {};
-  for (const i of net.inputs) { rail[i] = x; if (used.has(i + "'")) { rail[i + "'"] = x + (nr ? 31 : 32); x += nr ? 48 : 56; } else x += nr ? 40 : 46; }
+  for (const i of net.inputs) { rail[i] = x; if (used.has(i + "'")) { rail[i + "'"] = x + (nr ? 31 : 32); x += nr ? 48 : 56; } else x += nr ? 40 : many ? 36 : 46; }
   const railEnd = x - (nr ? 14 : 12);
   // levels
   const lv = new Map<string, number>();

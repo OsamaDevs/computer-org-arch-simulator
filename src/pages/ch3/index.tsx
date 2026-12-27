@@ -4,7 +4,7 @@ import { ascii, bcd, columns, convert, dec1, dec2, divisions, enc1, enc2, fromGr
 import { Txt, useI18n, type Key, type Msg } from '../../i18n';
 import { BitRow, Field, Frame, Row, Seg, Sim, Table } from '../../ui/kit';
 import { Tap, Text } from '../../ui/svg';
-import { TimeBar, useTimeline } from '../../ui/time';
+import { phaseOf, TimeBar, useTimeline } from '../../ui/time';
 
 const sg = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 function Pattern() {
@@ -60,7 +60,7 @@ function Signed() {
 }
 function Addition() {
   const { t } = useI18n(); type S = { x: number; y: number; k: number }; const tl = useTimeline<S>({ x: 6, y: 13, k: 0 }, (s) => ({ ...s, k: s.k + 1 }), (s) => s.k >= 8); const { x, y, k } = tl.s; const a = enc2(x, 8), b = enc2(y, 8), r = columns(a, b, 8); const go = (p: number, q: number) => tl.load({ x: p, y: q, k: 0 }); const i = k - 1; const done = k === 8; const ok = (s: string) => /^[+-]?\d{1,3}$/.test(s.trim()) && +s >= -128 && +s <= 127; const fits = x + y >= -128 && x + y <= 127;
-  return <Sim id="c3.add" now={k === 0 ? { k: 'c3.add.0' } : [{ k: 'c3.add.k', v: { i, c: r.carry[i], x: bit(a, i), y: bit(b, i), t: bin(r.carry[i] + bit(a, i) + bit(b, i), 2), s: r.sum[i], o: r.carry[i + 1] } }, ...(done ? [{ k: 'c3.add.done', v: { b: bin(r.value, 8), r: sg(dec2(r.value, 8)) } } as Msg, ...(r.end ? [{ k: 'c3.add.drop' } as Msg] : []), ...(fits ? [] : [{ k: 'c3.add.big', v: { r: sg(x + y) } } as Msg])] : [])]} time={<TimeBar tl={tl} />} presets={([[6, 13], [-6, 13], [6, -13], [-6, -13]] as const).map(([p, q]) => ({ label: `(${sg(p)}) + (${sg(q)})`, run: () => go(p, q) }))}>
+  return <Sim id="c3.add" now={k === 0 ? { k: 'c3.add.0' } : [{ k: 'c3.add.k', v: { i, c: r.carry[i], x: bit(a, i), y: bit(b, i), t: bin(r.carry[i] + bit(a, i) + bit(b, i), 2), s: r.sum[i], o: r.carry[i + 1] } }, ...(done ? [{ k: 'c3.add.done', v: { b: bin(r.value, 8), r: sg(dec2(r.value, 8)) } } as Msg, ...(r.end ? [{ k: 'c3.add.drop' } as Msg] : []), ...(fits ? [] : [{ k: 'c3.add.big', v: { r: sg(x + y) } } as Msg])] : [])]} phase={phaseOf(tl)} time={<TimeBar tl={tl} />} presets={([[6, 13], [-6, 13], [6, -13], [-6, -13]] as const).map(([p, q]) => ({ label: `(${sg(p)}) + (${sg(q)})`, run: () => go(p, q) }))}>
     <Row><Field label="X" value={String(x)} check={ok} onCommit={(s) => go(+s, y)} width={90} /><Field label="Y" value={String(y)} check={ok} onCommit={(s) => go(x, +s)} width={90} /></Row>
     <Columns n={8} upto={k} label={t('c3.add.title')} carry={r.carry} end="drop" rows={[{ l: sg(x), v: a }, { l: `+ (${sg(y)})`, v: b }, { l: done ? sg(dec2(r.value, 8)) : '=', v: r.value, rule: true, cut: true }]} /></Sim>;
 }

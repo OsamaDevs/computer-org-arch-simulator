@@ -2,7 +2,7 @@
 
 Every item of the specification (sections 5 and 6), its route and its tests.
 Every route is also covered by `e2e/site.spec.ts`: it is opened and operated at 360 × 800 and 1440 × 900, in English and Arabic.
-Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`.
+Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
 
 ## Chapter 1 — Digital logic circuits
 

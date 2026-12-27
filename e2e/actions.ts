@@ -46,7 +46,7 @@ export const ACTIONS: Record<string, Act> = {
   '/ch4/alsu': { do: both(pre(1)), want: ['S3S2 = 01', '0111'] },
   '/ch5/machine': { do: (p) => step(p, 2), want: ["R'T1: IR ← M[AR], PC ← PC + 1"] },
   '/ch5/io': { do: (p) => step(p), want: ["R'T0: AR ← PC", 'FGI', 'IEN'] },
-  '/ch5/format': { do: both(pre(0)), want: ['932E', 'ADD 32E I'] },
+  '/ch5/format': { do: both(pre(0)), want: ['932E', 'ADD I 32E'] },
   '/ch5/addressing': { do: both(pre(1)), want: ['1350'] },
   '/ch5/field-sizes': { do: both(pre(0)), want: ['18', '7', '6'] },
   '/ch5/bus-trainer': { do: async (p) => { await p.getByTestId('task').nth(1).click(); await p.getByTestId('check').click(); }, want: ['S2'] },

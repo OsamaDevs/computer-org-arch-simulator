@@ -3,7 +3,7 @@ export interface FlowNode { id: string; kind: 'box' | 'dia' | 'end'; col: number
 export interface FlowEdge { a: string; b: string; how: 'down' | 'side' | 'back' | 'skip' | 'hop'; label?: string }
 export interface Flow { nodes: FlowNode[]; edges: FlowEdge[] }
 export interface Arr { label: string; n: number; index: string }
-export interface Program { id: string; src: string; c: string[]; map: Record<number, { c: number[]; f?: string }>; regs: string[]; array?: Arr; array2?: Arr; names?: Record<number, string>; stack?: boolean; hex?: boolean; flow?: Flow }
+export interface Program { id: string; src: string; c: string[]; map: Record<number, { c: number[]; f?: string }>; regs: string[]; array?: Arr; array2?: Arr; names?: Record<number, string>; stack?: boolean; hex?: boolean; flow?: Flow; /** C name of each register, such as "a=$t1 b=$t0". */ vars?: string }
 type N = [string, FlowNode['kind'], number, number, string]; type E = [string, string, FlowEdge['how'], string?];
 const flow = (n: N[], e: E[]): Flow => ({ nodes: n.map(([id, kind, col, row, text]) => ({ id, kind, col, row, text })), edges: e.map(([a, b, how, label]) => ({ a, b, how, label })) });
 function P(id: string, text: string, c: string, regs: string, o: Partial<Program> = {}): Program {
@@ -38,7 +38,8 @@ const NC = `int sumSquare(int x, int y) {
 }
 ...
 s = sumSquare(3, 5);`;
-const NF = flow([['main', 'box', 0, 0, '$a0 = 3, $a1 = 5\njal sumSquare'], ['save', 'box', 0, 1, 'push $ra, $a0, $a1'], ['call', 'box', 0, 2, 'jal mult'], ['mult', 'box', 1, 3, '$v0 = $a2 × $a2\njr $ra'], ['rest', 'box', 0, 4, 'pop $a1, $a0, $ra'], ['add', 'box', 0, 5, '$v0 = $v0 + $a1'], ['ret', 'box', 0, 6, 'free 12 bytes\njr $ra'], ['done', 'end', 0, 7, 'done']],
+/** The chart shows what this version of the code does: without the save, $ra is neither pushed nor popped. */
+const NF = (save: boolean) => flow([['main', 'box', 0, 0, '$a0 = 3, $a1 = 5\njal sumSquare'], ['save', 'box', 0, 1, save ? 'push $ra, $a0, $a1' : 'push $a0, $a1'], ['call', 'box', 0, 2, 'jal mult'], ['mult', 'box', 1, 3, '$v0 = $a2 × $a2\njr $ra'], ['rest', 'box', 0, 4, save ? 'pop $a1, $a0, $ra' : 'pop $a1, $a0'], ['add', 'box', 0, 5, '$v0 = $v0 + $a1'], ['ret', 'box', 0, 6, 'free 12 bytes\njr $ra'], ['done', 'end', 0, 7, 'done']],
   [['main', 'save', 'down'], ['save', 'call', 'down'], ['call', 'mult', 'side'], ['mult', 'rest', 'side'], ['rest', 'add', 'down'], ['add', 'ret', 'down'], ['ret', 'done', 'down']]);
 const LOOPC = `do {
     g = g + A[i];
@@ -239,8 +240,8 @@ main:
     addi $sp, $sp, 4         |3,q1
     lw   $t1, 0($sp)         |4,q2
     addi $sp, $sp, 4         |4,q2`, 'push $s0\npush $s1\npop $t0\npop $t1', '$s0 $s1 $sp $t0 $t1', { stack: true, names: { 4: '$s0', 8: '$s1' }, flow: flow([['p1', 'box', 0, 0, 'push $s0'], ['p2', 'box', 0, 1, 'push $s1'], ['q1', 'box', 0, 2, 'pop $t0'], ['q2', 'box', 0, 3, 'pop $t1']], [['p1', 'p2', 'down'], ['p2', 'q1', 'down'], ['q1', 'q2', 'down']]) }),
-  P('nested', NESTED(true), NC, '$a0 $a1 $a2 $v0 $ra $sp', { stack: true, names: { 4: '$ra', 8: '$a0', 12: '$a1' }, flow: NF }),
-  P('nestedBad', NESTED(false), NC, '$a0 $a1 $a2 $v0 $ra $sp', { stack: true, names: { 8: '$a0', 12: '$a1' }, flow: NF }),
+  P('nested', NESTED(true), NC, '$a0 $a1 $a2 $v0 $ra $sp', { stack: true, names: { 4: '$ra', 8: '$a0', 12: '$a1' }, flow: NF(true) }),
+  P('nestedBad', NESTED(false), NC, '$a0 $a1 $a2 $v0 $ra $sp', { stack: true, names: { 8: '$a0', 12: '$a1' }, flow: NF(false) }),
   // Sheet 3
   P('s3q2a', `
     li   $s1, 5
@@ -437,4 +438,40 @@ main:
     addi $t0, $t0, 5
     sw   $t0, 12($s1)`, '', '$s1 $t0'),
 ] as const;
-export const PROGRAMS: Record<string, Program> = Object.fromEntries(all.map((p) => [p.id, p]));
+/** Where each C variable lives, so the C code and the registers can be read together. */
+const VARS: Record<string, string> = {
+  ex1: 'f=$t0 g=$t1 h=$t2 i=$t3 j=$t4',
+  ex2: 'g=$s1 h=$s2 A=$s3',
+  ex3: 'h=$s2 A=$s3',
+  ex4: 'h=$s2 A=$s1',
+  muldiv: 'a=$s0 b=$s1 p=$t0 q=$t1 r=$t2',
+  'if': 'f=$s0 g=$s1 h=$s2 i=$s3 j=$s4',
+  ifelse: 'f=$s0 g=$s1 h=$s2 i=$s3 j=$s4',
+  loop: 'g=$s1 h=$s2 i=$s3 j=$s4 A=$s5',
+  'while': 'i=$s3 k=$s5 save=$s6',
+  dowhile: 'g=$s1 h=$s2 i=$s3 j=$s4 A=$s5',
+  'for': 'g=$s1 i=$s3 A=$s5',
+  slt: 'g=$s0 h=$s1 r=$s2',
+  slti: 'g=$s0',
+  blt: 'a=$t0 b=$t1 r=$s0',
+  ble: 'a=$t0 b=$t1 r=$s0',
+  bgt: 'a=$t0 b=$t1 r=$s0',
+  bge: 'a=$t0 b=$t1 r=$s0',
+  swap: 'v=$a0 k=$a1 temp=$t1',
+  nested: 'x=$a0 y=$a1',
+  nestedBad: 'x=$a0 y=$a1',
+  s3q2a: 'f=$s0 g=$s1 h=$t0 i=$t1',
+  s3q2b: 'g=$s1 h=$t0 i=$t1',
+  s3q5a: 'B=$t1 f=$s0 g=$s1 h=$s2',
+  s3q5b: 'A=$t0 B=$t1 g=$s1',
+  s3q5c: 'A=$t0 B=$t1 g=$s1',
+  s4if: 'i=$s0 j=$s1',
+  s4abs: 'A=$s0 L=$s1 i=$t0',
+  s4sq: 'A=$s0 B=$s1 i=$t0 h=$t1',
+  s4q2: 'a=$t1 b=$t0 s=$s4',
+  s4sum: 'A=$a0 n=$a1 i=$t0 sum=$t1 result=$s0',
+  s4count: 'A=$a0 n=$a1 key=$a2 i=$t0 count=$t1 result=$s0',
+  s4leaf: 'g=$a0 h=$a1 i=$a2 j=$a3 f=$v0',
+  s4double: 'A=$a0 n=$a1 i=$t0 x=$a2',
+};
+export const PROGRAMS: Record<string, Program> = Object.fromEntries(all.map((p) => [p.id, { ...p, vars: VARS[p.id] }]));

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { dict, glossary } from './dict';
+import { words } from './words';
 import { load, save } from '../store';
 
 export type Lang = 'en' | 'ar';
@@ -72,6 +73,10 @@ const Run = ({ s, children }: { s: string; children: ReactNode }) => <bdi dir="l
 export function iso(s: string): ReactNode[] { return runs(s).map(([x, l], i) => (l ? <Run key={i} s={x}>{x}</Run> : x)); }
 /** A short label that may mix Arabic with symbols such as $t1. */
 export function Lab({ s }: { s: ReactNode }) { const { lang } = useI18n(); return <>{lang === 'ar' && typeof s === 'string' ? iso(s) : s}</>; }
+/** A function name or table word: the English term, with a short Arabic gloss after it in Arabic mode. */
+export function Gloss({ s }: { s: ReactNode }) { const { lang } = useI18n(); const g = lang === 'ar' && typeof s === 'string' ? words[s] : undefined; return g ? <><bdi dir="ltr">{s}</bdi> <small className="gloss" dir="rtl">{g}</small></> : <>{s}</>; }
+/** The same for a value inside a sentence. */
+export const glossed = (lang: Lang, s: string) => (lang === 'ar' && words[s] ? `${s}، ${words[s]}` : s);
 /** Rich sentence: glossary terms get a tooltip at first use, code is isolated in Arabic. */
 export function Txt({ k, v, terms: withTerms = true }: Msg & { terms?: boolean }) {
   const { lang, t } = useI18n();

@@ -7,7 +7,7 @@ import { Txt, useI18n, type Key, type Msg } from '../../i18n';
 import { Field, Frame, Row, Seg, Sim, Table } from '../../ui/kit';
 import { Net } from '../../ui/Net';
 import { Box, Bus, Gate, Pin, Tap, Text, Wire } from '../../ui/svg';
-import { TimeBar, useTimeline } from '../../ui/time';
+import { phaseOf, TimeBar, useTimeline } from '../../ui/time';
 import { KMap } from './KMap';
 
 type Vals = Record<string, Bit>;
@@ -17,7 +17,7 @@ function Blocks() {
   const { t } = useI18n(); const [view, setView] = useState<'hw' | 'sw'>('hw'); const [s, setS] = useState<string>('b.cpu');
   const B = (id: string, x: number, y: number, w: number, h: number, a: string, b?: string) => <Tap key={id} on={s === id} label={t(`c1.${id}` as Key)} run={() => setS(id)}><Box x={x} y={y} w={w} h={h} title={a} sub={b} on={s === id} /></Tap>;
   const L = ['l.app', 'l.api', 'l.os', 'l.bios', 'l.hw'];
-  return <Sim id="c1.blocks" now={{ k: `c1.${s}` as Key }} table={<section className="panel"><h3>{t('c1.arch')}</h3>{(['isa', 'org'] as const).map((k) => <button key={k} className="chip" aria-pressed={s === k + '.d'} onClick={() => setS(k + '.d')}><Txt k={`c1.${k}`} terms={false} /></button>)}<p className="hint"><Txt k={s === 'org.d' ? 'c1.org.d' : 'c1.isa.d'} /></p></section>}>
+  return <Sim id="c1.blocks" phase="about" now={{ k: `c1.${s}` as Key }} table={<section className="panel"><h3>{t('c1.arch')}</h3>{(['isa', 'org'] as const).map((k) => <button key={k} className="chip" aria-pressed={s === k + '.d'} onClick={() => setS(k + '.d')}><Txt k={`c1.${k}`} terms={false} /></button>)}<p className="hint"><Txt k={s === 'org.d' ? 'c1.org.d' : 'c1.isa.d'} /></p></section>}>
     <Seg label={t('c1.view')} value={view} ltr={false} onChange={(v) => { setView(v); setS(v === 'hw' ? 'b.cpu' : 'l.app'); }} options={[{ v: 'hw', l: t('c1.v.hw') }, { v: 'sw', l: t('c1.v.sw') }]} />
     {view === 'hw' ? <Frame w={340} h={300} label={t('c1.v.hw')} max={560}>
       {B('b.mem', 100, 14, 140, 62, 'Memory', 'ROM, RAM')}{B('b.cpu', 100, 112, 140, 62, 'CPU')}{B('b.iop', 112, 212, 116, 62, 'Interface', 'or IOP')}{B('b.in', 6, 212, 76, 62, 'Input', 'device')}{B('b.out', 258, 212, 76, 62, 'Output', 'device')}
@@ -45,9 +45,9 @@ function Func() {
   const r = useMemo((): { a: Ast; vars: string[] } | LogicError => { try { const a = parse(s), vars = varsOf(a); if (vars.length < 2 || vars.length > 4) throw new LogicError('vars', 0); return { a, vars }; } catch (e) { return e as LogicError; } }, [s]);
   const good = useMemo(() => ('a' in r ? r : null), [r]); const [last, setLast] = useState<{ a: Ast; vars: string[] }>(() => { const a = parse("x + y'z"); return { a, vars: varsOf(a) }; }); if (good && good !== last) setLast(good); const cur = good ?? last;
   const F = table(cur.a, cur.vars), m = rowOf(cur.vars, v);
-  return <Sim id="c1.func" legend={['data']} now={good ? { k: 'c1.func.now', v: { i: list(v, cur.vars), q: F[m], m } } : { k: `c1.e.${(r as LogicError).kind}` as Key, v: { n: (r as LogicError).at + 1 } }}
+  return <Sim id="c1.func" legend={['data']} now={good ? { k: 'c1.func.now', v: { i: list(v, cur.vars), q: F[m], m, vs: cur.vars.join(''), b: m.toString(2).padStart(cur.vars.length, '0') } } : { k: `c1.e.${(r as LogicError).kind}` as Key, v: { n: (r as LogicError).at + 1 } }}
     presets={["x + y'z", "x'y + xy", "AB' + C'D", "(A + B)(C + D)'"].map((l) => ({ label: 'F = ' + l, run: () => setS(l) }))}
-    table={<Table caption={t('tab.truth')} head={[...cur.vars, 'F']} split={cur.vars.length} cur={m} rows={F.map((q, i) => [...cur.vars.map((n) => rowVals(cur.vars, i)[n]), q])} onPick={(i) => setV(rowVals(cur.vars, i))} />}>
+    table={<Table caption={t('tab.truth')} head={['', ...cur.vars, 'F']} split={cur.vars.length + 1} cur={m} rows={F.map((q, i) => [`m${i}`, ...cur.vars.map((n) => rowVals(cur.vars, i)[n]), q])} onPick={(i) => setV(rowVals(cur.vars, i))} />}>
     <Field label={<Txt k="c1.func.in" terms={false} />} value={s} check={(x) => { try { const n = varsOf(parse(x)).length; return n > 1 && n < 5; } catch { return false; } }} onCommit={setS} width={280} /><Raw s={s} set={setS} />
     <Net net={toNet(cur.a, 'F', cur.vars)} vals={v} onFlip={(n) => setV(flip(v, n))} label={'F = ' + s} />
   </Sim>;
@@ -57,7 +57,7 @@ const Raw = ({ s, set }: { s: string; set: (x: string) => void }) => { const ok 
 function Ident() {
   const { t } = useI18n(); const [i, setI] = useState(13); const all = [...IDENTITIES, ...SIMPLIFY]; const [l, r] = all[i]; const A = parse(l), B = parse(r); const vars = varsOf({ t: 'or', a: [A, B] }); const [v, setV] = useState<Vals>({ x: 0, y: 1, z: 1 }); const a = evalAst(A, v), b = evalAst(B, v); const na = toNet(A, 'F', varsOf(A)), nb = toNet(B, 'F', varsOf(B)); const ca = gateCount(na), cb = gateCount(nb); const simp = i >= 17;
   const side = (n: typeof na, e: string, k: 'c1.left' | 'c1.right', c: typeof ca) => <section className="panel"><h3>{t(k)}: <code dir="ltr">{e}</code></h3><Net net={n} vals={v} onFlip={(x) => setV(flip(v, x))} label={e} />{simp && <p className="hint" data-testid={k}><Txt k="c1.count" v={{ a: c.and, o: c.or, i: c.inv }} terms={false} /></p>}</section>;
-  return <Sim id="c1.ident" legend={['data']} notes={i === 13 ? ['n.id14'] : undefined} now={[{ k: 'c1.ident.now', v: { a, b, n: 2 ** vars.length } }, ...(simp ? [{ k: 'c1.ident.gates', v: { a: ca.total, b: cb.total } } as Msg] : [])]}
+  return <Sim id="c1.ident" layout="stack" legend={['data']} notes={i === 13 ? ['n.id14'] : undefined} now={[{ k: 'c1.ident.now', v: { a, b, n: 2 ** vars.length } }, ...(simp ? [{ k: 'c1.ident.gates', v: { a: ca.total, b: cb.total } } as Msg] : [])]}
     presets={[{ label: "(x + y)' = x'y'", run: () => setI(14) }, ...SIMPLIFY.map(([p], j) => ({ label: 'F = ' + p, run: () => setI(17 + j) }))]}
     table={<Table caption={t('tab.truth')} head={[...vars, l, r]} split={vars.length} cur={rowOf(vars, v)} onPick={(m) => setV({ ...v, ...rowVals(vars, m) })} rows={Array.from({ length: 2 ** vars.length }, (_, m) => { const w = rowVals(vars, m); return [...vars.map((n) => w[n]), evalAst(A, w), evalAst(B, w)]; })} />}>
     <label className="field"><span><Txt k="c1.ident.pick" terms={false} /></span><select dir="ltr" value={i} onChange={(e) => setI(+e.target.value)} data-testid="identity">{all.map(([p, q], j) => <option key={j} value={j}>{j < 17 ? `${j + 1}.` : '•'} {p} = {q}</option>)}</select></label>
@@ -87,7 +87,7 @@ function Flops() {
   const wave = (s: (Bit | null)[], y: number) => { let d = ''; s.forEach((x, i) => { const yy = y - (x === null ? 9 : x ? 18 : 0), x0 = 34 + i * CW; d += (d && x !== null && s[i - 1] !== null ? `V${yy}` : `M${x0} ${yy}`) + `H${x0 + CW}`; }); return d; };
   const H = 44 + sig.length * 40;
   return <Sim id="c1.ff" legend={['data', 'clock']} notes={k === 'SR' ? ['n.sr'] : k === 'D' ? ['n.d'] : undefined} now={[...(last ? [{ k: 'c1.ff.did', v: { t: log.length, a: t(`c1.ff.a.${last.act}` as Key), q: Q(q) } } as Msg] : []), k === 'SR' && a && b ? { k: 'c1.ff.ind' } : { k: 'c1.ff.wait', v: { q: Q(q), n: Q(w) } }]}
-    presets={[{ label: 'SR = 11', run: () => pick('SR', 1, 1) }, { label: 'JK = 11', run: () => pick('JK', 1, 1) }, { label: 'T = 1', run: () => pick('T', 1) }]} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />}
+    presets={[{ label: 'SR = 11', run: () => pick('SR', 1, 1) }, { label: 'JK = 11', run: () => pick('JK', 1, 1) }, { label: 'T = 1', run: () => pick('T', 1) }]} phase={phaseOf(tl)} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />}
     table={<Table caption={t('tab.func')} head={one ? [n1, 'Q(t+1)', ''] : [n1, n2, 'Q(t+1)', '']} split={one ? 1 : 2} rows={rows} cur={one ? a : a * 2 + b} onPick={(i) => { if (one) setA(i as Bit); else { setA(bit(i, 1)); setB(bit(i, 0)); } }} />}>
     <Seg label={t('c1.ff.kind')} value={k} onChange={(x) => pick(x)} options={(['SR', 'D', 'JK', 'T'] as const).map((x) => ({ v: x, l: x }))} />
     <Frame w={320} h={180} label={k} max={480}><Box x={110} y={24} w={104} h={132} /><Text x={120} y={50} a="start" c="big">{n1}</Text>{!one && <Text x={120} y={136} a="start" c="big">{n2}</Text>}<path className="arc" d="M110 82l12 8l-12 8" /><Text x={204} y={50} a="end" c="big">Q</Text><Text x={204} y={136} a="end" c="big">Q'</Text>
@@ -99,7 +99,7 @@ function Flops() {
 }
 function Seq() {
   const { t } = useI18n(); const tl = useTimeline<Vals>({ A: 0, B: 0, x: 1 }, (s) => { const n = fig125(s.A, s.B, s.x); return { ...s, A: n.A, B: n.B }; }); const v = tl.s; const o = evalNet(FIG125, v), n = fig125(v.A, v.B, v.x); const load = (m: number) => { const [A, B, x] = [bit(m, 2), bit(m, 1), bit(m, 0)]; tl.commit({ A, B, x }); };
-  return <Sim id="c1.seq" legend={['data', 'clock']} now={{ k: 'c1.seq.now', v: { s: `${v.A}${v.B}`, x: v.x, y: o.y, n: `${n.A}${n.B}` } }} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />} presets={[{ label: 'AB = 00, x = 1', run: () => tl.load({ A: 0, B: 0, x: 1 }) }, { label: 'AB = 11, x = 0', run: () => tl.load({ A: 1, B: 1, x: 0 }) }]}
+  return <Sim id="c1.seq" legend={['data', 'clock']} now={{ k: 'c1.seq.now', v: { s: `${v.A}${v.B}`, x: v.x, y: o.y, n: `${n.A}${n.B}` } }} phase={phaseOf(tl)} time={<TimeBar tl={tl} stepLabel={t('time.clock')} />} presets={[{ label: 'AB = 00, x = 1', run: () => tl.load({ A: 0, B: 0, x: 1 }) }, { label: 'AB = 11, x = 0', run: () => tl.load({ A: 1, B: 1, x: 0 }) }]}
     table={<Table caption={t('c1.seq.tab')} head={['A', 'B', 'x', 'A(t+1)', 'B(t+1)', 'y']} split={3} cur={v.A * 4 + v.B * 2 + v.x} onPick={load} rows={Array.from({ length: 8 }, (_, m) => { const e = fig125(bit(m, 2), bit(m, 1), bit(m, 0)); return [bit(m, 2), bit(m, 1), bit(m, 0), e.A, e.B, e.y]; })} />}>
     <Net net={FIG125} vals={v} onFlip={(k) => k === 'x' && tl.commit({ ...v, x: not(v.x) })} fixed={['A', 'B']} ff={[{ out: 'DA', q: 'A' }, { out: 'DB', q: 'B' }]} label={t('c1.seq.title')} /><p className="pulse">DA = Ax + Bx<br />DB = A'x<br />y = Ax' + Bx'</p>
   </Sim>;

@@ -77,7 +77,8 @@ describe('hardware rules', () => {
       for (let i = 0; i < 8; i++) { const p = pulse(c)!; expect(p.bus).toBeLessThan(8); expect(p.read && p.write).toBe(false); expect(p.read).toBe(p.bus === 7); if (p.bus === 1 || p.bus === 2) expect(p.busValue!).toBeLessThan(4096); c = clock(c); if (!c.S) break; }
     }
   });
-  it('disassembles what it assembles', () => { for (const s of ['AND 123', 'ISZ FFF I', 'CIR', 'OUT']) expect(disasm(assemble('0: ' + s).words[0])).toBe(s); });
+  it('disassembles what it assembles', () => { for (const s of ['AND 123', 'ISZ I FFF', 'CIR', 'OUT']) expect(disasm(assemble('0: ' + s).words[0])).toBe(s); });
+  it('B10: ADD I 32E and ADD 32E I are the same word', () => { for (const s of ['ADD I 32E', 'ADD 32E I', 'add i 32e']) { const a = assemble('0: ' + s); expect(a.error).toBeFalsy(); expect(a.words[0]).toBe(0x932e); } expect(disasm(0x932e)).toBe('ADD I 32E'); });
   it('reports assembly errors by line', () => { expect(assemble('CLA\nFOO').error).toEqual({ line: 2, kind: 'unknown' }); expect(assemble('ADD').error?.kind).toBe('address'); });
 });
 describe('trainer and control logic', () => {

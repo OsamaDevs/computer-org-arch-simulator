@@ -28,6 +28,9 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 
 ## Hardware choices
 - **Highlighting.** The machine highlights the clock pulse that has just run and names the next one.
+- **Indirect addressing** is shown as `ADD I 32E`, as in Sheet 2. `ADD 32E I` is accepted as input and means the same.
+- **Flowchart (Fig. 5-15)** lights the whole path the instruction has taken so far, not only the current box. The rule is in `src/engine/flow.ts`.
+- **IR** is always shown in hex with its instruction, whatever base the other registers use.
 - **Printer.** The output device finishes after 8 clock pulses. FGO starts at 1.
 - **Keyboard.** A key is refused while FGI = 1, because it would overwrite INPR.
 - **Interrupt demo.** Starts at PC = 254 with ION, in decimal, to match the slide.
@@ -43,11 +46,16 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **Engine.** `@specy/mips` 4.3.0, exactly pinned. It loads on `/mips` and on the Chapter 6 and 7 pages that run code, and only one instance is live at a time.
 - **Long programs** run in chunks and pause after 5 million instructions.
 - **Highlighting.** Yellow is the line that has just run; the blue marker is the next one.
+- **Your line first.** A step shows the line as typed. The real instruction is under "What the assembler wrote".
+- **Forgotten `$ra`.** The lesson stops at the first `jr $ra` that goes to the wrong place and says why. In `/mips` the same program is free to loop.
+- **Typing mistakes.** `src/engine/mips/friendly.ts` turns a MARS message into the likely mistake. The MARS message stays visible below it.
 - **`shamt`** is the name used for the field the slides call `sa`.
 - **Editor comments** and the `Hex / Decimal / Binary` labels stay in English in Arabic mode.
 
 ## Interface choices
 - **Dictionaries.** One source of `[English, Arabic]` pairs; the `en` and `ar` dictionaries are derived from it. A test fails on a missing text or a different set of live values.
+- **Sentence box headings.** "Before you start" until something has run, then "What just happened", then "Result" when the run is over. Pages without a clock say "Result" or "About this part".
+- **Arabic glosses** for function names and table words are in `src/i18n/words.ts`. The English term always stays.
 - **Colours** are reserved for signals: data, control, address, clock.
 - **Phones.** Diagrams get a narrow layout where the figure allows it. The wider ones (encoder, MUX, Fig. 1-25, some Boolean circuits) scroll inside their own frame.
 - **Routing.** Cloudflare Pages serves `index.html` for unknown paths when there is no `404.html`, so deep links work without a redirect file.

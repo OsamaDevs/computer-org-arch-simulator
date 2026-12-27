@@ -32,7 +32,7 @@ export const newCpu = (o: Partial<Omit<Cpu, 'M'>> = {}, mem: Record<number, numb
 };
 export function disasm(w: number): string {
   const op = (w >> 12) & 7, i = w >> 15, a = w & 0xfff;
-  if (op < 7) return `${MRI[op]} ${hex(a, 3)}${i ? ' I' : ''}`;
+  if (op < 7) return `${MRI[op]} ${i ? 'I ' : ''}${hex(a, 3)}`;
   const t = i ? IOI : RRI;
   return Object.keys(t).find((k) => t[k] === w) ?? '—';
 }
@@ -157,7 +157,7 @@ export function instruction(c: Cpu): Cpu {
 export const keyPress = (c: Cpu, code: number): Cpu => (c.FGI ? c : { ...c, INPR: code & 0xff, FGI: 1 });
 
 export type AsmError = { line: number; kind: 'unknown' | 'address' | 'label' };
-/** Program entry: "ADDR: MNEMONIC [address] [I]" or a hex word; addresses are hex, without an address the next word is used. */
+/** Program entry: "ADDR: MNEMONIC [I] [address]" (the I may also come last) or a hex word; addresses are hex, without an address the next word is used. */
 export function assemble(src: string, start = 0): { words: Record<number, number>; error?: AsmError; first?: number } {
   const words: Record<number, number> = {}; let at = start; let first: number | undefined;
   const lines = src.split('\n');
@@ -167,7 +167,8 @@ export function assemble(src: string, start = 0): { words: Record<number, number
     const m = /^([0-9A-F]{1,3})\s*:\s*(.*)$/.exec(s);
     if (m) { at = parseInt(m[1], 16); s = m[2].trim(); if (!s) continue; }
     else if (s.includes(':')) return { words, error: { line: i + 1, kind: 'label' } };
-    const [op, a, ind] = s.split(/[\s,]+/);
+    let [op, a, ind] = s.split(/[\s,]+/); // "ADD I 32E" and "ADD 32E I" are the same instruction
+    if (a === 'I') [a, ind] = [ind, a];
     let w: number;
     const k = (MRI as readonly string[]).indexOf(op);
     if (k >= 0) {

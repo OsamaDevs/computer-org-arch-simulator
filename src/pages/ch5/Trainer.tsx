@@ -21,7 +21,7 @@ export function Trainer() {
   let now: Msg[] = [val === null ? { k: 'c5.train.idle0' } : { k: 'c5.train.idle', v: { v: hex(val, 4), src: src === 'M' ? 'M[AR]' : src } }];
   if (res) now = res.length ? res.map((f) => ({ k: `c5.train.f.${f}` as Key })) : [{ k: 'c5.train.ok', v: { t: task.text } }];
   if (imp) { const q = IMPOSSIBLE[imp.i]; now = [{ k: `c5.train.${q.id}` as Key }, ...(imp.n ? [{ k: 'c5.train.seq', v: { n: imp.n, m: q.seq.length, t: q.seq[imp.n - 1].text } } as Msg] : [])]; }
-  return <Sim id="c5.train" now={now} legend={['data', 'control', 'address']}
+  return <Sim id="c5.train" phase={imp ? (imp.n ? 'now' : 'before') : res ? 'result' : 'before'} now={now} legend={['data', 'control', 'address']}
     table={<>
       <section className="try"><h3>{t('c5.train.pick')}</h3><div className="chips" dir="ltr">{TASKS.map((x) => <button key={x.id} className="chip mono" aria-pressed={x === task && !imp} data-testid="task" onClick={() => pick(x)}>{x.text}</button>)}</div></section>
       <section className="try"><h3>{t('c5.train.imp')}</h3><div className="chips" dir="ltr">{IMPOSSIBLE.map((x, i) => <button key={x.id} className="chip mono" aria-pressed={imp?.i === i} data-testid="impossible" onClick={() => seq(i, 0)}>{x.text}</button>)}</div></section>

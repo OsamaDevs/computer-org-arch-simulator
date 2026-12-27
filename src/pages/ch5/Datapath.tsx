@@ -3,7 +3,8 @@ import { BUS, type Cpu, type Line, type Pulse, type Reg } from '../../engine/bas
 import { useI18n } from '../../i18n';
 import { Frame, useNarrow } from '../../ui/kit';
 import { Bus, Wire } from '../../ui/svg';
-import { fmt, type Base } from './data';
+import { hex } from '../../engine/bits';
+import { fmt, mnemonic, type Base } from './data';
 
 type Lit = Pick<Pulse, 'bus' | 'busValue' | 'lines' | 'read' | 'write' | 'alu'>;
 const ROWS: { r: string; n: number; w: number; lines: Line[] }[] = [
@@ -43,7 +44,7 @@ export function Datapath({ c, prev, p, base }: { c: Cpu; prev: Cpu | null; p: Li
           {inBus && <Wire p={[[L, m], [x0, m]]} v={line === 'LD'} arrow />}{r.n > 0 && <><Wire p={[[x1, m], [R, m]]} v={src === k} arrow /><text x={x1 + 8} y={yy + 14} className="ttl">{r.n}</text></>}
           <g className={'reg' + (line || ch ? ' hot' : '')}><rect x={x0} y={yy} width={xr - x0} height={42} rx={3} /><text x={x0 + 8} y={yy + 17} className="ttl">{k}</text>
             {(() => { let x = xr - 6; return [...r.lines].reverse().map((s) => { x -= s.length * 7.4 + 8; const e = chip(x, yy + 4, s, line === s); x -= 4; return e; }); })()}
-            <text key={String(v) + (prev?.SC ?? '')} x={x0 + 8} y={yy + 36} className={'big' + (ch ? ' chg' : '')} style={base === 'bin' ? { fontSize: r.w === 16 && narrow ? 13.5 : 14 } : undefined}>{fmt(v, r.w, base)}</text>
+            <text key={String(v) + (prev?.SC ?? '')} x={x0 + 8} y={yy + 36} className={'big' + (ch ? ' chg' : '')} style={base === 'bin' && k !== 'IR' ? { fontSize: r.w === 16 && narrow ? 13.5 : 14 } : undefined}>{k === 'IR' ? <>{hex(v, 4)}{v > 0 && <tspan dx={12} className="mne">{mnemonic(v, base)}</tspan>}</> : fmt(v, r.w, base)}</text>
             {k !== 'INPR' && <path className="ck" d={`M${xr - 16} ${yy + 42}l5 -8l5 8`} />}</g>
         </g>;
       })}

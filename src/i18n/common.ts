@@ -7,7 +7,7 @@ export const common = {
   'nav.main': ['Main', 'الرئيسية'], 'nav.sims': ['Simulators in this chapter', 'محاكيات هذا الفصل'], 'nav.next': ['Next: {n}', 'التالي: {n}'], 'nav.prev': ['Previous: {n}', 'السابق: {n}'],
   'load.wait': ['Loading…', 'جارٍ التحميل…'], 'err.title': ['This page could not be shown.', 'تعذر عرض هذه الصفحة.'], 'err.retry': ['Reload', 'إعادة التحميل'],
   '404.title': ['There is no page at this address.', 'لا توجد صفحة في هذا العنوان.'], '404.home': ['Go to the path', 'اذهب إلى المسار'],
-  'sim.now': ['What just happened', 'ماذا حدث الآن'], 'sim.try': ['Try this', 'جرّب هذا'], 'sim.note': ['Slide note.', 'ملاحظة على الشريحة.'],
+  'sim.before': ['Before you start', 'قبل أن تبدأ'], 'sim.now': ['What just happened', 'ماذا حدث الآن'], 'sim.result': ['Result', 'النتيجة'], 'sim.about': ['About this part', 'عن هذا الجزء'], 'sim.try': ['Try this', 'جرّب هذا'], 'sim.note': ['Slide note.', 'ملاحظة على الشريحة.'],
   'sim.pan': ['Swipe or scroll sideways inside the frame to see the whole diagram.', 'مرّر أفقيًا داخل الإطار لرؤية المخطط كاملًا.'],
   'sim.flip': ['{n} is {v}. Flip it.', '{n} يساوي {v}. اعكس القيمة.'], 'sim.value': ['Value', 'القيمة'], 'sim.diagram': ['Live diagram', 'مخطط تفاعلي'],
   'sig.data': ['Data', 'بيانات'], 'sig.control': ['Control', 'تحكم'], 'sig.address': ['Address', 'عنوان'], 'sig.clock': ['Clock', 'ساعة'], 'sig.level': ['thick = 1, thin = 0', 'سميك = 1، رفيع = 0'],

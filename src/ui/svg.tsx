@@ -6,13 +6,13 @@ import type { SigKind } from './kit';
 
 type P = [number, number];
 /** Wire. 1 is thick and saturated, 0 is thin and muted; `dim` fades a path that is not selected. */
-export function Wire({ p, v, k = 'data', dim, arrow, dots }: { p: P[]; v?: Bit | boolean; k?: SigKind; dim?: boolean; arrow?: boolean; dots?: P[] }) {
+export function Wire({ p, v, k = 'data', dim, arrow, dots }: { p: P[]; v?: Bit | boolean; k?: SigKind; dim?: boolean; arrow?: boolean | 'both'; dots?: P[] }) {
   const d = 'M' + p.map((q) => q.join(' ')).join('L');
   const cls = `wire k-${k} ${v ? 'on' : 'off'}${dim ? ' dim' : ''}`;
   let head: ReactNode = null;
   if (arrow) {
-    const [a, b] = [p[p.length - 2], p[p.length - 1]]; const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-    head = <path className="head" d="M0 0L-8 -4.500V4.500z" transform={`translate(${b[0]} ${b[1]}) rotate(${ang})`} />;
+    const tip = (a: P, b: P) => <path key={b.join()} className="head" d="M0 0L-8 -4.500V4.500z" transform={`translate(${b[0]} ${b[1]}) rotate(${(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI})`} />;
+    head = <>{tip(p[p.length - 2], p[p.length - 1])}{arrow === 'both' && tip(p[1], p[0])}</>;
   }
   return <g className={cls}><path d={d} />{head}{dots?.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={v ? 3.6 : 2.8} />)}</g>;
 }

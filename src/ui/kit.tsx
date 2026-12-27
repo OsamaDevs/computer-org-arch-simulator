@@ -1,29 +1,34 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bit, flipBit } from '../engine/bits';
-import { Lab, Txt, useI18n, type Key, type Msg } from '../i18n';
+import { Gloss, Lab, Txt, useI18n, type Key, type Msg } from '../i18n';
 
 export function useNarrow(q = '(max-width: 720px)') {
   const [n, set] = useState(() => matchMedia(q).matches);
   useEffect(() => { const m = matchMedia(q); const f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [q]);
   return n;
 }
+/** Heading of the sentence box: before anything ran, after a step, the outcome, or facts about a chosen part. */
+export type Phase = 'before' | 'now' | 'result' | 'about';
 export interface Preset { label: string; run: () => void }
 interface SimProps {
   id: string; children: ReactNode; now?: Msg | Msg[]; table?: ReactNode; presets?: Preset[]; time?: ReactNode; notes?: Key[]; legend?: SigKind[]; extra?: ReactNode;
+  phase?: Phase; title?: Key; what?: Key;
+  /** Table and presets go under the drawing until the screen is wide enough for both. `stack` always does that. */
+  layout?: 'wide' | 'stack';
 }
 /** The one layout every simulator uses: sentence, diagram, controls, what happened, table, presets. */
-export function Sim({ id, children, now, table, presets, time, notes, legend, extra }: SimProps) {
+export function Sim({ id, children, now, table, presets, time, notes, legend, extra, phase = 'result', title, what, layout }: SimProps) {
   const msgs = now ? (Array.isArray(now) ? now : [now]) : [];
   const { t } = useI18n();
   const h = useId();
   return (
     <article className="sim" data-sim={id} aria-labelledby={h}>
-      <header><h2 id={h}><Txt k={`${id}.title` as Key} terms={false} /></h2><p className="what"><Txt k={`${id}.what` as Key} /></p></header>
-      <div className={'simgrid' + (table || presets?.length || notes ? '' : ' one')}>
+      <header><h2 id={h}><Txt k={title ?? (`${id}.title` as Key)} terms={false} /></h2><p className="what"><Txt k={what ?? (`${id}.what` as Key)} /></p></header>
+      <div className={'simgrid' + (table || presets?.length || notes ? (layout ? ' ' + layout : '') : ' one')}>
         <div className="main">
           {children}
           {legend && <Legend kinds={legend} />}
-          {msgs.length > 0 && <section className="now" aria-live="polite"><h3>{t('sim.now')}</h3>{msgs.map((m, i) => <p key={i} data-testid={i ? undefined : 'now'}><Txt {...m} /></p>)}</section>}
+          {msgs.length > 0 && <section className="now" aria-live="polite"><h3 data-phase={phase}>{t(`sim.${phase}`)}</h3>{msgs.map((m, i) => <p key={i} data-testid={i ? undefined : 'now'}><Txt {...m} /></p>)}</section>}
           {extra}
         </div>
         {(table || presets?.length || notes) && <aside className="side">
@@ -43,7 +48,7 @@ export function Legend({ kinds }: { kinds: SigKind[] }) {
     <li><svg viewBox="0 0 60 12" width="60" height="12" aria-hidden="true" className="lv"><path className="on" d="M1 6H26" /><path className="off" d="M34 6H59" /></svg>{t('sig.level')}</li></ul>;
 }
 /** Bench mat with an SVG at full legible size; wide drawings scroll inside this frame, never the page. */
-export function Frame({ w, h, label, children, max, className }: { w: number; h: number; label: string; children: ReactNode; max?: number; className?: string }) {
+export function Frame({ w, h, label, children, max, className, fit = 1 }: { /** Smallest scale the drawing may shrink to before it scrolls. */ fit?: number; w: number; h: number; label: string; children: ReactNode; max?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
   const { t } = useI18n();
@@ -55,7 +60,7 @@ export function Frame({ w, h, label, children, max, className }: { w: number; h:
   return (
     <div className="framewrap">
       <div className={'frame ' + (className ?? '')} dir="ltr" ref={ref} tabIndex={over ? 0 : undefined} role={over ? 'region' : undefined} aria-label={over ? label : undefined}>
-        <svg className="dia" viewBox={`0 0 ${w} ${h}`} style={{ minWidth: w, maxWidth: max ?? w * 1.35 }} role="group" aria-label={label}>{children}</svg>
+        <svg className="dia" viewBox={`0 0 ${w} ${h}`} style={{ minWidth: w * fit, maxWidth: max ?? w * 1.35 }} role="group" aria-label={label}>{children}</svg>
       </div>
       {over && <p className="panhint">{t('sim.pan')}</p>}
     </div>
@@ -77,10 +82,10 @@ export function BitRow({ label, value, n, onChange, kind = 'data', mark, name }:
 export function Table({ head, rows, cur, onPick, caption, split }: { head: ReactNode[]; rows: ReactNode[][]; cur?: number; onPick?: (i: number) => void; caption: string; split?: number }) {
   return (
     <div className={'tablewrap' + (head.length > 10 ? ' dense' : '')} dir="ltr"><table className={onPick ? 'pick' : ''}><caption dir="auto"><Lab s={caption} /></caption>
-      <thead><tr>{head.map((h, i) => <th key={i} scope="col" className={i === split ? 'sp' : ''}>{h}</th>)}</tr></thead>
+      <thead><tr>{head.map((h, i) => <th key={i} scope="col" className={i === split ? 'sp' : ''}><Gloss s={h} /></th>)}</tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i} aria-current={i === cur || undefined} className={i === cur ? 'cur' : ''} tabIndex={onPick ? 0 : undefined}
         onClick={onPick && (() => onPick(i))} onKeyDown={onPick && ((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(i); } })}>
-        {r.map((c, j) => <td key={j} className={(j === split ? 'sp' : '') + (typeof c === 'string' && /[+∧∨⊕←]/.test(c) ? ' nw' : '')}>{c}</td>)}</tr>)}</tbody></table></div>
+        {r.map((c, j) => <td key={j} className={(j === split ? 'sp' : '') + (typeof c === 'string' && /[+∧∨⊕←]/.test(c) ? ' nw' : '')}><Gloss s={c} /></td>)}</tr>)}</tbody></table></div>
   );
 }
 export function Seg<T extends string | number>({ label, value, options, onChange, ltr = true }: { label: string; value: T; options: { v: T; l: ReactNode }[]; onChange: (v: T) => void; ltr?: boolean }) {

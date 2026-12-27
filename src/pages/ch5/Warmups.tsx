@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { disasm, fieldSizes, IOI, MRI, RRI } from '../../engine/basic';
 import { bin, bit, flipBit, hex } from '../../engine/bits';
-import { useI18n } from '../../i18n';
+import { Txt, useI18n } from '../../i18n';
 import { BitRow, Field, Frame, Row, Seg, Sim, Table } from '../../ui/kit';
 import { Text, Wire } from '../../ui/svg';
 
@@ -12,12 +12,12 @@ export function Format() {
   const cur = all.findIndex(([m]) => m === name);
   return <Sim id="c5.format" legend={undefined}
     now={{ k: op < 7 ? 'c5.format.mem' : i ? 'c5.format.io' : 'c5.format.reg', v: { i, op: bin(op, 3), name, a: hex(w & 0xfff, 3), mode: t(i ? 'c5.indirect' : 'c5.direct') } }}
-    presets={[{ label: '932E = ADD 32E I', run: () => setW(0x932e) }, { label: '0001 0000 0010 0100', run: () => setW(0x1024) }, { label: '1011 0001 0010 0100', run: () => setW(0xb124) }, { label: '0111 0000 0010 0000', run: () => setW(0x7020) }]}
+    presets={[{ label: '932E = ADD I 32E', run: () => setW(0x932e) }, { label: '0001 0000 0010 0100', run: () => setW(0x1024) }, { label: '1011 0001 0010 0100', run: () => setW(0xb124) }, { label: '0111 0000 0010 0000', run: () => setW(0x7020) }]}
     table={<Table caption={t('c5.table')} head={['', 'Hex']} rows={all.map(([m, h]) => [m, h])} cur={cur} onPick={(k) => setW(all[k][2])} />} notes={['n.bi']}>
     <Frame w={336} h={120} label={t('c5.format.title')} max={620}>
       {[[10, 34, 'I', '15', i, 'control'], [44, 84, 'Opcode', '14–12', bin(op, 3), 'control'], [128, 198, op < 7 ? 'Address' : i ? 'I/O operation' : 'Register operation', '11–0', bin(w & 0xfff, 12), 'address']].map(([x, W, l, r, v, k]) => <g key={r as string} className={`box k-${k} on`}><rect x={x as number} y={44} width={W as number} height={40} /><Text x={(x as number) + (W as number) / 2} y={36} c="sm">{r}</Text><text className="big" x={(x as number) + (W as number) / 2} y={70} textAnchor="middle">{v}</text><Text x={(x as number) + (W as number) / 2} y={104}>{l}</Text></g>)}
     </Frame>
-    <BitRow label="IR" name="IR" value={w} n={16} onChange={setW} /><p className="ltr mono"><b>{hex(w, 4)}</b> = {disasm(w)}</p>
+    <BitRow label="IR" name="IR" value={w} n={16} onChange={setW} /><p className="ltr mono"><b>{hex(w, 4)}</b> = {disasm(w)}</p><p className="hint"><Txt k="c5.format.order" terms={false} /></p>
     <Seg label={t('c5.addr.mode')} value={i} options={[{ v: 0, l: '0' }, { v: 1, l: '1' }]} onChange={(v) => v !== i && setW(flipBit(w, 15))} />
   </Sim>;
 }

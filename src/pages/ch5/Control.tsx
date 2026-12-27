@@ -19,7 +19,7 @@ export function Control() {
   if (d.id === 'ien') { const j = e.j, k = e.k; const q = j && k ? (ien ? 0 : 1) : j ? 1 : k ? 0 : ien; now = { k: 'c5.ctl.j', v: { q, j, k } }; }
   if (d.id === 'enc') { const s = e.s2 * 4 + e.s1 * 2 + e.s0; now = { k: 'c5.ctl.enc.now', v: { s: bin(s, 3), r: s ? (BUS[s] === 'M' ? 'M[AR]' : BUS[s]) : '—' } }; }
   const setRow = (ctl: string) => { const n: Record<string, Bit> = {}; const neg = /([A-Z]\d?)'/g; const s = ctl.replace(neg, ''); for (const x of d.net.inputs) if (new RegExp(`${x}(?!\\d)`).test(s)) n[x] = 1; setV(d.id === 'enc' ? { x1: 1 } : n); };
-  return <Sim id="c5.ctl" now={now} legend={['control']} notes={d.id === 'read' ? ['n.read'] : d.id === 'ac' ? ['n.acshl'] : undefined}
+  return <Sim id="c5.ctl" layout="wide" now={now} legend={['control']} notes={d.id === 'read' ? ['n.read'] : d.id === 'ac' ? ['n.acshl'] : undefined}
     table={<Table caption={t('c5.ctl.table', { t: what[d.id] })} head={['Control', 'Microoperations']} rows={hits.map((h) => [h.ctl, <>{h.micro}</>])} cur={hits.findIndex((h) => { const n = h.ctl.replace(/([A-Z]\d?)'/g, ''); const need = d.net.inputs.filter((x) => new RegExp(`${x}(?!\\d)`).test(n)); const no = [...h.ctl.matchAll(/([A-Z]\d?)'/g)].map((m) => m[1]); return need.length > 0 && need.every((x) => v[x]) && no.every((x) => !v[x]) && d.id !== 'enc'; })} onPick={(r) => setRow(hits[r].ctl)} />}>
     <Seg label={t('c5.ctl.pick')} value={i} options={DESIGNS.map((x, j) => ({ v: j, l: t(`c5.ctl.${x.id}` as Key) }))} onChange={(j) => { setI(j); setV(on(FIRST[DESIGNS[j].id])); }} ltr={false} />
     <Net net={d.net} vals={v} onFlip={flip} label={t(`c5.ctl.${d.id}` as Key)} kind={() => 'control'} gk="control" />
