@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { disasm, fieldSizes, IOI, MRI, RRI } from '../../engine/basic';
 import { bin, bit, flipBit, hex } from '../../engine/bits';
 import { Txt, useI18n } from '../../i18n';
-import { BitRow, Field, Frame, Row, Seg, Sim, Table } from '../../ui/kit';
+import { BitRow, Field, Frame, Row, Seg, Sim, Table, useDemo } from '../../ui/kit';
 import { Text, Wire } from '../../ui/svg';
 
 /** Lets the prediction below show its case here. */
 type Demo = { demo?: { current: (() => void) | null } };
-const useDemo = (demo: Demo['demo'], run: () => void) => useEffect(() => { if (demo) demo.current = run; });
 export function Format({ demo }: Demo) {
   const { t } = useI18n(); const [w, setW] = useState(0x932e); useDemo(demo, () => setW(0x1024));
   const op = (w >> 12) & 7, i = bit(w, 15), name = disasm(w).split(' ')[0];

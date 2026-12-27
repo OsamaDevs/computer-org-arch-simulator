@@ -9,6 +9,9 @@ export function useNarrow(q = '(max-width: 720px)') {
 }
 /** True inside a lesson: the lesson already shows the title, so the simulator does not repeat it. */
 export const InLesson = createContext(false);
+/** A lesson can ask the simulator to show the case of its prediction. */
+export type DemoRef = { current: (() => void) | null };
+export const useDemo = (demo: DemoRef | undefined, run: () => void) => useEffect(() => { if (demo) demo.current = run; });
 export function SimHead({ id, title, what, h }: { id: string; title?: Key; what?: Key; h?: string }) {
   return <header>{!useContext(InLesson) && <h2 id={h}><Txt k={title ?? (`${id}.title` as Key)} terms={false} /></h2>}<p className="what"><Txt k={what ?? (`${id}.what` as Key)} /></p></header>;
 }

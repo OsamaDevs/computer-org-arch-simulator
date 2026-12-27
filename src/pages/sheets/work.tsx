@@ -3,7 +3,7 @@ import { TABLE } from '../../engine/control';
 import { isCell, isTx } from '../../engine/sheets/make';
 import type { Answer, Cell, Grid, Lbl, Report, Work } from '../../engine/sheets/types';
 import { useI18n } from '../../i18n';
-import { Seg } from '../../ui/kit';
+import { Seg, useNarrow } from '../../ui/kit';
 import { L, pick, T } from './text';
 
 const Editor = lazy(() => import('../mips/Editor').then((m) => ({ default: m.Editor }))); const NONE: ReadonlySet<number> = new Set(); const NOERR: never[] = [];
@@ -19,7 +19,8 @@ function Box({ c, w }: { c: Cell; w: W }) {
   return <span className="cw"><input {...rest} style={{ width: `calc(${Math.max(n, 2)}ch + 32px)` }} onChange={(e) => w.set(c.k, e.target.value)} /><Mark m={m} /></span>;
 }
 const wide = (c: Cell) => (c.size ?? 0) > 24;
-export function GridView({ g, w, label }: { g: { head?: Lbl[]; rows: (Lbl | Cell)[][] }; w?: W; label: string }) {
+export function GridView({ g, w, label }: { g: Grid; w?: W; label: string }) {
+  const narrow = useNarrow(); if (g.turn && g.head) { const tab = g.rows.slice(0, g.turn), rest = g.rows.slice(g.turn); const all = [g.head, ...tab]; const rows = narrow ? g.head.map((_, j) => all.map((r) => r[j])) : tab; const head = narrow ? (rows.shift() as Lbl[]) : g.head; return <div className={'turnable' + (narrow ? ' turned' : '')}><GridView g={{ head, rows }} w={w} label={label} />{rest.length > 0 && <GridView g={{ rows: rest }} w={w} label={label} />}</div>; }
   const n = Math.max(g.head?.length ?? 0, ...g.rows.map((r) => r.length));
   const { lang } = useI18n(); return <div className="gridwrap"><table className={'qgrid' + (g.head ? '' : ' plain')} dir={g.head || lang === 'en' ? 'ltr' : 'rtl'} aria-label={label}>{g.head && <thead><tr>{g.head.map((h, i) => <th key={i} scope="col"><L l={h} /></th>)}</tr></thead>}
     <tbody>{g.rows.map((r, i) => { const b = r.find((c): c is Cell => isCell(c) && wide(c)); if (b && w) return <tr key={i}><td colSpan={n} className="full"><span>{r.filter((c) => !isCell(c) && c !== '').map((c, j) => <L key={j} l={c as Lbl} />)}</span><Box c={b} w={w} /></td></tr>;

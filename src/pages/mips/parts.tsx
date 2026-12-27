@@ -1,17 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { bin, group } from '../../engine/bits';
 import { explain } from '../../engine/mips/explain';
 import { decode, h32, REG, role, writtenOrder, type Decoded } from '../../engine/mips/isa';
-import type { Ran, Session } from '../../engine/mips/session';
+import type { Ran } from '../../engine/mips/session';
 import { Txt, useI18n, type Key, type Msg } from '../../i18n';
-import { save } from '../../store';
 import { Icon } from '../../ui/icons';
 import { Frame, Seg, type Phase } from '../../ui/kit';
 import type { Base } from '../ch5/data';
-import { book } from '../sheets/progress';
 import type { Flow, Program as Prog } from './programs';
-import { useMips, type Mips, type View } from './useMips';
+import type { Mips, View } from './useMips';
 
 export const fmt32 = (v: number, b: Base) => (b === 'hex' ? h32(v) : b === 'dec' ? String(v | 0) : group(bin(v, 32)));
 const FK: Record<string, string> = { op: 'control', funct: 'control', rs: 'data', rt: 'data', rd: 'clock', shamt: 'address', immediate: 'address', address: 'address' };
@@ -25,6 +22,7 @@ export function Fields({ d, base = 'bin', word }: { d: Decoded; base?: Base; wor
 }
 /** A source line as the student typed it: no comment, no label, single spaces. */
 const typed = (s: string) => s.replace(/#.*/, '').replace(/^\s*[\w$.]+\s*:\s*/, '').replace(/\s+/g, ' ').replace(/ ?, ?/g, ', ').trim();
+const said = (s: string) => /#.*/.exec(s)?.[0] ?? '';
 const opOf = (s: string) => s.split(' ')[0];
 export function explainMsgs(v: View, last: Ran | null, label: (a: number) => string | null): Msg[] {
   if (v.error) return [{ k: `mp.r.${v.error.kind}`, v: { n: v.error.line } }];
@@ -32,16 +30,16 @@ export function explainMsgs(v: View, last: Ran | null, label: (a: number) => str
   return [{ k: (s.k === 'x.li' && opOf(typed(last.stmt.source)) === 'li' ? 'x.li1' : s.k) as Key, v: s.v }];
 }
 /** What the last instruction did: the line you wrote, one sentence, then the real instruction for those who want it. */
-export function Explain({ m, fields = true }: { m: Mips; fields?: boolean }) {
+export function Explain({ m, fields = true, more }: { m: Mips; fields?: boolean; /** The reason behind the line, or a button for the setup lines. */ more?: ReactNode }) {
   const { view: v, ses } = m; const { t } = useI18n(); const last = v.last; const msgs = explainMsgs(v, last, (a) => ses.current?.labelAt(a) ?? null);
   const st = last?.stmt; const mine = st ? typed(st.source) : ''; const phase: Phase = !last ? 'before' : v.ended ? 'result' : 'now';
   return <section className="now" aria-live={v.busy ? 'off' : 'polite'}><h3 data-phase={phase}>{t(`sim.${phase}`)}</h3>
-    {st && <p><code className="ins" dir="ltr" data-testid="mine">{mine}</code></p>}
+    {st && <p className="mine" dir="ltr"><code className="ins" data-testid="mine">{mine}</code>{said(st.source) && <span className="cm">{said(st.source)}</span>}</p>}
     {st && st.parts > 1 && <p className="hint"><Txt k="mp.part" v={{ i: st.part, m: st.parts }} /></p>}
     {msgs.map((x, i) => <p key={i} data-testid={i ? undefined : 'now'} className={v.error ? 'err' : ''}><Txt {...x} terms={!v.error} /></p>)}
     {v.error && <p className="hint ltr"><b>{t('mp.mars')}:</b> <bdi dir="ltr">{v.error.msg}</bdi></p>}
     {!last && !v.error && <p data-testid="now"><Txt {...(v.status ?? { k: 'mp.start' })} /></p>}
-    {last && v.status && <p className="hint"><Txt {...v.status} /></p>}
+    {last && v.status && <p className="hint"><Txt {...v.status} /></p>}{more}
     {st && mine !== st.text && <details className="wrote"><summary>{t('mp.wrote')}</summary><p><code dir="ltr">{st.text}</code></p><p className="hint"><Txt k={opOf(mine) === opOf(st.text) ? 'mp.wrote.l' : 'mp.wrote.p'} v={{ o: opOf(mine) }} /></p></details>}
     {fields && st && <Fields d={decode(st.word, st.addr)} word={st.word} />}
   </section>;
@@ -52,7 +50,7 @@ export const LineKey = () => { const { t } = useI18n(); return <p className="lin
 export const varsOf = (s?: string): [string, string][] => (s ? s.split(' ').map((p) => p.split('=') as [string, string]) : []);
 export function RegCards({ m, names, base = 'dec', vars }: { m: Mips; names: readonly string[]; base?: Base; vars?: string }) {
   const { snap, last } = m.view; const C = Object.fromEntries(varsOf(vars).map(([c, x]) => [x, c]));
-  return <div className="regcards" dir="ltr">{names.map((n) => { const i = REG.indexOf(n as never); const v = snap?.r[i] ?? 0; const ch = last && last.before.r[i] !== last.after.r[i]; return <div key={n} className={'rc' + (ch ? ' chg' : '')} data-reg={n} data-value={v}><b>{n}{C[n] && <em>{C[n]}</em>}</b><span key={m.view.v}>{fmt32(v, ['$sp', '$ra', '$gp'].includes(n) || (v >>> 0) >= 0x400000 && base === 'dec' && v > 0 ? 'hex' : base)}</span></div>; })}</div>;
+  return <div className="regcards" dir="ltr">{names.map((n) => { const i = REG.indexOf(n as never); const v = snap?.r[i] ?? 0; const ch = last && last.before.r[i] !== last.after.r[i]; return <div key={n} className={'rc' + (ch ? ' chg' : '')} data-reg={n} data-value={v}><b>{n}{C[n] && <em> ({C[n]})</em>}</b><span key={m.view.v}>{fmt32(v, ['$sp', '$ra', '$gp'].includes(n) || (v >>> 0) >= 0x400000 && base === 'dec' && v > 0 ? 'hex' : base)}</span></div>; })}</div>;
 }
 export function RegTable({ m, base }: { m: Mips; base: Base }) {
   const { t } = useI18n(); const { snap, last, stale } = m.view; if (!snap) return null;
@@ -108,37 +106,4 @@ export function ArrayView({ m, p }: { m: Mips; p: NonNullable<Prog['array']> }) 
   const i = p.index ? snap.r[REG.indexOf(p.index as never)] : -1; const d = last ? decode(last.stmt.word) : null; const hit = d && d.f[0].v >= 32 ? (last!.before.r[d.rs] + d.imm - a0) / 4 : -1;
   return <section><h3 style={{ marginBottom: 6 }}><Txt k="mp.array" v={{ n: p.label }} terms={false} /></h3><div className="arr" dir="ltr">{Array.from({ length: p.n }, (_, j) => <div key={j} className={(j === i ? 'cur ' : '') + (j === hit ? 'hit' : '')}><small>{p.label}[{j}]</small><b>{s.word(a0 + 4 * j)}</b><small>{(a0 + 4 * j).toString(16)}</small><em>{j === i ? `${p.index === '$a1' ? 'k' : 'i'} = ${i}` : '\u00a0'}</em></div>)}</div></section>;
 }
-/** Stack drawn with high addresses on top; `frame` names what the program saved in each word. */
-export function StackView({ m, names }: { m: Mips; names?: Record<number, string> }) {
-  const { t } = useI18n(); const s = m.ses.current, { snap, last } = m.view; if (!snap || !s) return null; const sp = snap.r[29] >>> 0; const top = 0x7fffeffc; const rows = Array.from({ length: 7 }, (_, i) => top - i * 4); const over = sp > top;
-  const d = last ? decode(last.stmt.word) : null; const hit = d && d.f[0].v >= 32 ? (last!.before.r[d.rs] + d.imm) >>> 0 : -1;
-  return <section><h3 style={{ marginBottom: 6 }}>{t('mp.stackT')}</h3><p className="hint">{t('mp.high')}</p><div className="stk" dir="ltr" data-testid="stack">{over && <div className="live"><span>$sp →</span><code>{h32(sp)}</code><b>{s.word(sp)}</b><i /></div>}{rows.map((a) => <div key={a} className={(a >= sp && a < top ? 'live ' : 'free ') + (a === hit ? 'hit' : '')}><span>{a === sp ? '$sp →' : ''}</span><code>{h32(a)}</code><b>{names?.[top - a] === '$ra' ? h32(s.word(a)) : s.word(a)}</b><i>{a >= sp && a < top ? names?.[top - a] ?? '' : ''}</i></div>)}</div><p className="hint">↓ {t('mp.low')}</p></section>;
-}
-interface LessonProps { p: Prog; children?: (m: Mips) => React.ReactNode; /** Stop the program when this becomes true. */ guard?: (s: Session) => boolean; /** Shown above the explanation. */ alert?: (m: Mips) => React.ReactNode }
-/** Programs that are the answer to a sheet question: sheet, question, part. */
-const ANSWERS: Record<string, [number, string, string]> = { s3q2a: [3, 'q2', 'a'], s3q2b: [3, 'q2', 'b'], s3q3: [3, 'q3', 'a'], s3q5a: [3, 'q5', 'a'], s3q5b: [3, 'q5', 'b'], s3q5c: [3, 'q5', 'c'], s4if: [4, 'q1', 'a'], s4abs: [4, 'q1', 'b'], s4sq: [4, 'q1', 'c'], s4q2: [4, 'q2', 'a'], s4sum: [4, 'q3', 'a'], s4count: [4, 'q3', 'b'], s4leaf: [4, 'q5', 'a'], s4double: [4, 'q4', 'a'] };
-const ONE = new Set(['s3q3', 's4q2']); const opened = new Set<string>();
-const NOTES: Record<string, Key[]> = { s4sq: ['n.s4b0'], s4q2: ['n.s4t4'], s4count: ['n.s4c'], s4double: ['n.s4case', 'n.s4end', 'n.s4a2'] };
-/** A slide program with its C code, flowchart, registers and memory, stepped by the real engine. A solved sheet question stays closed until the student tried it. */
-export function Lesson(o: LessonProps) {
-  const { t } = useI18n(); const q = ANSWERS[o.p.id]; const [open, setOpen] = useState(() => !q || opened.has(o.p.id) || (book()[`s${q[0]}${q[1]}${q[2]}`] ?? 'new') !== 'new');
-  if (open) return <><Program {...o} />{NOTES[o.p.id]?.map((n) => <p className="note" style={{ marginTop: 10 }} key={n}><b>{t('sim.note')}</b> <Txt k={n} /></p>)}</>;
-  const name = `${t('sh.n', { n: q![0] })} ${q![1].toUpperCase()}${ONE.has(o.p.id) ? '' : q![2]}`;
-  return <section className="gate" data-testid="gate"><p><b><Txt k="sh.gate.t" v={{ q: name }} terms={false} /></b></p><p><Txt k="sh.gate.w" terms={false} /></p><div className="qbtns"><Link className="btn primary" to={`/sheets/${q![0]}#${q![1]}`}>{t('sh.gate.go')}</Link><button type="button" className="btn" data-testid="gate-open" onClick={() => { opened.add(o.p.id); setOpen(true); }}>{t('sh.anyway')}</button></div></section>;
-}
-function Program({ p, children, guard, alert }: LessonProps) {
-  const { t } = useI18n(); const m = useMips(p.src, guard); const { view: v } = m; const [speed, setSpeed] = useState(2); const nav = useNavigate(); const line = v.last?.stmt.line, nx = v.next?.line; const at = line ? p.map[line] : undefined; const src = p.src.split('\n'); const pre = useRef<HTMLOListElement>(null);
-  useEffect(() => { const el = pre.current, r = el?.querySelector<HTMLElement>('.cur'); if (el && r) el.scrollTop = r.offsetTop - el.clientHeight / 2; }, [line]);
-  return <>
-    <div className={'lesson' + (p.flow ? '' : ' noflow')}>
-      <div className="codes">{p.c.length > 0 && p.c[0] && <section><h3>{t('mp.c')}</h3><ol className="code" dir="ltr">{p.c.map((l, i) => <li key={i} className={at?.c.includes(i + 1) ? 'cur' : ''}><code>{l || ' '}</code></li>)}</ol>{p.vars && <p className="vmap" data-testid="vars"><span>{t('mp.vars')}</span> <bdi dir="ltr">{varsOf(p.vars).map(([c, x]) => <code key={c}>{c} = {x}</code>)}</bdi></p>}</section>}
-        <section><h3>{t('mp.asm')}</h3><ol className="code num" dir="ltr" ref={pre} tabIndex={0} aria-label={t('mp.asm')}>{src.map((l, i) => <li key={i} className={i + 1 === line ? 'cur' : i + 1 === nx ? 'nxt' : ''}><code>{l || ' '}</code></li>)}</ol><LineKey /></section></div>
-      {p.flow && <section className="lf"><h3 style={{ marginBottom: 6 }}>{t('mp.flow')}</h3><FlowChart f={p.flow} cur={at?.f} /></section>}
-      <div className="lr">{alert?.(m)}<Explain m={m} fields={false} /><RegCards m={m} names={p.regs} vars={p.vars} base={p.hex ? 'hex' : 'dec'} />{p.array && <ArrayView m={m} p={p.array} />}{p.array2 && <ArrayView m={m} p={p.array2} />}{p.stack && <StackView m={m} names={p.names} />}{children?.(m)}</div>
-    </div>
-    <MipsBar m={m} speed={speed} setSpeed={setSpeed} bps={NONE} />
-    <p style={{ marginTop: 10 }}><button className="btn" onClick={() => { save('code', p.src); nav('/mips'); }}>{t('mp.open')}</button></p>
-  </>;
-}
-const NONE: ReadonlySet<number> = new Set();
 export const BaseSeg = ({ base, set }: { base: Base; set: (b: Base) => void }) => { const { t } = useI18n(); return <Seg label={t('base.label')} value={base} onChange={set} options={(['hex', 'dec', 'bin'] as const).map((v) => ({ v, l: t(`base.${v}`) }))} />; };

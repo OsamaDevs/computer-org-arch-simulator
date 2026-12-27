@@ -17,8 +17,8 @@ export interface Cell {
   name: Lbl;
 }
 export type Fig = { f: 'swap'; ctl: [string, string]; a: string; b: string } | { f: 'cond'; v: [string, string, string]; a: string; b: string } | { f: 'mux'; y: string[] } | { f: 'gates'; id: string } | { f: 'stack'; cols: { h: Tx; sp: number; rows: string[] }[] };
-export interface Grid { head?: Lbl[]; rows: (Lbl | Cell)[][] }
-export type Step = Tx | { code: string } | { fig: Fig } | { grid: { head?: Lbl[]; rows: Lbl[][] } };
+export interface Grid { head?: Lbl[]; rows: (Lbl | Cell)[][]; /** This many rows form a trace table: a narrow screen shows them as columns. The rows after them stand below. */ turn?: number }
+export type Step = Tx | { code: string } | { fig: Fig } | { grid: { head?: Lbl[]; rows: Lbl[][]; turn?: number } };
 export interface PoolItem { text: string; ctl?: Controls; /** Why this can never be one pulse. */ bad?: Tx }
 export interface Goal { reg: 'IR' | 'AC' | 'DR' | 'TR'; what: string; keep: ('AC' | 'DR' | 'PC' | 'TR')[]; op: 'M[PC]' | 'AC + TR' | 'AC ∧ TR' | 'DR + AC' | 'DR ∧ AC' }
 export type Regs = Record<string, number>;

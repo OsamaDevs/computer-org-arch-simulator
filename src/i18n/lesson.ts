@@ -3,6 +3,7 @@ export const lesson = {
   'ls.1': ['The problem', 'المشكلة'], 'ls.2': ['Watch', 'شاهد'], 'ls.3': ['Try', 'جرّب'], 'ls.4': ['Predict', 'توقّع'], 'ls.5': ['Check yourself', 'اختبر نفسك'],
   'ls.skip': ['Go straight to Try', 'اذهب مباشرة إلى «جرّب»'], 'ls.full': ['Show the lesson first', 'اعرض الدرس أولًا'],
   'ls.stop': ['Stop {n} of {m}', 'المحطة {n} من {m}'], 'ls.next': ['Next', 'التالي'], 'ls.back': ['Back', 'السابق'], 'ls.again': ['Watch again', 'شاهد مرة أخرى'], 'ls.go': ['Now try it', 'جرّب الآن'],
+  'ls.scene': ['Picture for stop {n}', 'صورة المحطة {n}'],
   'ls.choose': ['Think first. Then tap your answer.', 'فكّر أولًا ثم اضغط إجابتك.'], 'ls.right': ['Yes', 'نعم'], 'ls.demo': ['See it in the simulator', 'شاهده في المحاكي'],
   'ls.three': ['Three questions. The last one is at the level of the sheet.', 'ثلاثة أسئلة. السؤال الأخير بمستوى ورقة التمارين.'], 'ls.solved': ['{n} of 3 solved', 'حُلّ {n} من 3'], 'ls.passed': ['You can do this lesson by yourself.', 'تستطيع حل هذا الدرس بنفسك.'],
   'ls.qn': ['Question {n}', 'السؤال {n}'], 'ls.nextq': ['Next question', 'السؤال التالي'], 'ls.firstq': ['Back to the first question', 'عد إلى السؤال الأول'],

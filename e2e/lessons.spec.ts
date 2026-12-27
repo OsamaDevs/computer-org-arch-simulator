@@ -1,24 +1,28 @@
-/** Chapter 5 as a beginner uses it: the five parts, slow motion, the machine, the trainer in both directions and the control logic method. */
+/** Chapters 5, 6 and 7 as a beginner uses them: the five parts, slow motion, the machine, the trainer in both directions, the control logic method and the pictures of the MIPS lessons. */
 import { expect, test, type Page } from '@playwright/test';
 import { LESSON5 } from '../src/engine/lessons/ch5';
+import { LESSON6 } from '../src/engine/lessons/ch6';
+import { LESSON7 } from '../src/engine/lessons/ch7';
+import type { Lesson } from '../src/engine/lessons/types';
 import { JOBS, listens, pulsesOf, talks } from '../src/engine/slow';
 import type { Work } from '../src/engine/sheets/types';
 import { perfect } from '../tests/answers';
 import { audit } from './audit';
 const SIZES = { phone: { width: 360, height: 800 }, desktop: { width: 1440, height: 900 } };
-const lp = (p: Page, x: string) => p.locator(`[data-lp=${x}]`); const go = async (p: Page, slug: string) => { await p.goto(`/ch5/${slug}`); await lp(p, 'try').waitFor(); await p.evaluate(() => document.fonts.ready); };
+const lp = (p: Page, x: string) => p.locator(`[data-lp=${x}]`); const go = async (p: Page, slug: string, ch = 5) => { await p.goto(`/ch${ch}/${slug}`); await lp(p, 'try').waitFor(); await p.evaluate(() => document.fonts.ready); };
 /** Writes the right answer into a question, the way a student would. */
 async function solve(p: Page, w: Work) {
   const c = lp(p, 'check'); const a = perfect(w); const L = (n: string) => c.getByRole('button', { name: n, exact: true });
   if (w.t === 'signals') { await L(a.bus).click(); for (const r of a.ld.split(',').filter(Boolean)) await L(r).first().click(); if (a.mem) await c.locator('button', { hasText: new RegExp(`^${a.mem}$`, 'i') }).click(); if (a.alu) await c.locator('button', { hasText: new RegExp(`^${a.alu}$`) }).last().click(); }
   else if (w.t === 'order') for (const i of a.seq.split(',')) await L(w.pool[+i].text).click();
   else if (w.t === 'rows') { for (const i of a.rows.split(',')) await c.locator('.tick input').nth(+i).check(); await c.locator('[data-k=eq]').fill(a.eq); }
+  else if (w.t === 'mips') { await c.locator('.cm-content').click(); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.insertText(a.src); }
   else for (const [k, v] of Object.entries(a)) { const e = c.locator(`[data-k="${k}"]`).first(); if (await e.evaluate((x) => x.tagName === 'SELECT')) await e.selectOption(v); else await e.fill(v); }
 }
 for (const [size, viewport] of Object.entries(SIZES)) for (const lang of ['en', 'ar']) test.describe(`${size} ${lang}`, () => {
   test.use({ viewport });
-  for (const [slug, l] of Object.entries(LESSON5)) test(`${slug}: every stop, every guess and the three questions`, async ({ page }) => {
-    test.setTimeout(60000); const bad: string[] = []; page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') bad.push(m.text()); }); page.on('pageerror', (e) => bad.push(e.message)); await page.addInitScript((x) => localStorage.setItem('ce.lang', x), lang); await go(page, slug);
+  for (const [ch, slug, l] of ([[5, LESSON5], [6, LESSON6], [7, LESSON7]] as [number, Record<string, Lesson>][]).flatMap(([ch, L]) => Object.entries(L).map(([s, l]) => [ch, s, l] as const))) test(`${ch === 5 ? '' : `ch${ch} `}${slug}: every stop, every guess and the three questions`, async ({ page }) => {
+    test.setTimeout(60000); const bad: string[] = []; page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') bad.push(m.text()); }); page.on('pageerror', (e) => bad.push(e.message)); await page.addInitScript((x) => localStorage.setItem('ce.lang', x), lang); await go(page, slug, ch);
     const look = async (at: string) => { const o = await page.evaluate(audit); expect(o, at).toEqual([]); };
     const seen = new Set<string>(); const n = slug === 'slow-motion' ? 6 : l.stops.length; for (let i = 0; i < n; i++) { await look(`stop ${i + 1}`); seen.add(await page.getByTestId('watch-say').innerText()); if (i < n - 1) await page.getByTestId('watch-next').click(); } expect(seen.size).toBe(n); await expect(page.getByTestId('watch-next')).toHaveCount(0);
     for (let i = 0; i < l.guess.opts.length; i++) { await page.getByTestId('guess').nth(i).click(); await expect(page.getByTestId('guess-say')).toHaveClass(new RegExp(i === l.guess.want ? 'yes' : 'no')); await look(`guess ${i}`); }
