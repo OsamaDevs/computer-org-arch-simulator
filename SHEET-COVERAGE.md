@@ -3,7 +3,7 @@
 The closed-book test: for every step of every sheet question, which lesson teaches it?
 
 - **Taught**: a lesson shows the step and says why.
-- **Sheet only**: the step is explained in the question itself (Hint, First step or Full solution) but no lesson teaches it yet. The phase that will add it is named.
+- Every step below is taught. Until December 2026 seven steps of Sheet 1 were explained only inside the question.
 
 Questions live in `src/engine/sheets/`. Every expected answer is asserted in `tests/sheets.test.ts`. The numbering is the paper's (Sheet 2 has no Q4).
 
@@ -13,16 +13,16 @@ Questions live in `src/engine/sheets/`. Every expected answer is asserted in `te
 
 | Question | Workspace | New numbers | Step | Where it is taught |
 |---|---|---|---|---|
-| Q1 Swap `yT2` | paper + checklist | yes | A comma means at the same clock edge; both read the old values | Taught: `/ch4/rtl` |
+| Q1 Swap `yT2` | drawing tray, checked | yes | A comma means at the same clock edge; both read the old values | Taught: `/ch4/rtl` |
 | | | | A register is a box with a name | Taught: `/ch4/registers` |
-| | | | `yT2` is one AND gate that goes to both LD inputs | Sheet only → Phase 6 (drawing tray) |
+| | | | `yT2` is one AND gate that goes to both LD inputs | Taught: `/ch4/rtl` (stop 4, and "Draw the hardware", added in Phase 6) |
 | Q2 if / else | two statements | yes | `P:` in front of a transfer is its condition | Taught: `/ch4/rtl` |
-| | | | "else" needs `P'` | Sheet only → Phase 6 |
-| | self-check | no | Why `P'Q` and not `Q` | Sheet only → Phase 6 |
+| | | | "else" needs `P'` | Taught: `/ch4/rtl` (stop 5 and question 2, added in Phase 6) |
+| | self-check | no | Why `P'Q` and not `Q` | Taught: `/ch4/rtl` (stop 5, added in Phase 6) |
 | Q3 Memory in words | self-check | yes | Read and write, AR holds the address | Taught: `/ch4/memory-transfer` |
-| | | | `R5 ← M[R5]`: address and destination are one register | Sheet only → Phase 6 |
-| Q4 `x + yz: AR ← AR + BR` | paper + checklist | yes | The adder and its feedback to AR | Taught: `/ch4/adder`, `/ch4/rtl` |
-| | | | `+` left of the colon is OR, right of it is ADD | Sheet only → Phase 6 |
+| | | | `R5 ← M[R5]`: address and destination are one register | Taught: `/ch4/memory-transfer` (stops 4 and 5, question 3, added in Phase 6) |
+| Q4 `x + yz: AR ← AR + BR` | drawing tray, checked | yes | The adder and its feedback to AR | Taught: `/ch4/adder`, `/ch4/rtl` |
+| | | | `+` left of the colon is OR, right of it is ADD | Taught: `/ch4/rtl` (stop 6 and "Draw the hardware", added in Phase 6) |
 | Q5 Adder-subtractor | S and C4 for each row | yes | M = 1 gives A + B' + 1 | Taught: `/ch4/adder`, `/ch3/subtraction` |
 | Q6 Arithmetic circuit | MUX inputs | yes | Which Y gives each operation; Cin as a select line | Taught: `/ch4/arithmetic` (circuit "Sheet 1, Q6") |
 | | paper + checklist | yes | How a 4×1 MUX is wired | Taught: `/ch2/multiplexer` |
@@ -85,4 +85,5 @@ Questions live in `src/engine/sheets/`. Every expected answer is asserted in `te
 | Boolean expression | Compared over all inputs, so any equal expression is right. |
 | Pulses in order | Run on the registers of the basic computer. |
 | MIPS program | Assembled and run on MARS with several inputs. Registers and memory are compared, never the text. |
-| Written or drawn answer | Not graded. The student compares it with a model answer and a checklist. |
+| Register transfer hardware (Sheet 1 Q1 and Q4) | The parts and wires are compared with the statement. The gates are compared over all values of the control signals, so any equal circuit is right. |
+| Other written or drawn answer | Not graded. The student compares it with a model answer and a checklist. |

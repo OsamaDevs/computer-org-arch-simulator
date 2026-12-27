@@ -18,5 +18,6 @@ describe('left-to-right runs inside Arabic text', () => {
   const code = (s: string) => runs(s).filter(([, l]) => l).map(([t]) => t);
   it('ends a run at the direction mark, so a sum after a number keeps its order', () => { expect(code('المتمم الثاني للعدد 8: \u200F0111 + 1 = 1000.')).toEqual(['8', '0111 + 1 = 1000']); });
   it('keeps the sign with its number', () => { expect(code('كيف تخزن −14؟')).toEqual(['−14']); expect(code('+14 في 8 بتات هو 00001110.')).toEqual(['+14', '8', '00001110']); });
+  it('gives a bracket that closes in the Arabic text to the Arabic sentence', () => { const s = 'هذه هي D = A + B (Subtract، طرح).'; expect(code(s)).toEqual(['D = A + B', 'Subtract']); expect(runs(s).map(([t]) => t).join('')).toBe(s); expect(code('الكلمة M[AR] (3 بتات)')).toEqual(['M[AR]', '3']); });
   it('loses no character', () => { const s = 'عند 10: \u200FY = I2 = 1، لذلك (S1S0) يمر.'; expect(runs(s).map(([t]) => t).join('')).toBe(s); });
 });

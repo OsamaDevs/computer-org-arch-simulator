@@ -14,7 +14,7 @@ const Mark = ({ m }: { m: string }) => (m ? <span className={'mk ' + m} aria-hid
 
 function Box({ c, w }: { c: Cell; w: W }) {
   const { lang } = useI18n(); const v = w.a[c.k] ?? '', m = mark(w.r, c.k), name = pick(lang, c.name); const common = { 'aria-label': name, 'aria-invalid': m === 'no' || undefined, 'data-k': c.k, className: 'cell ' + m, value: v };
-  if (c.as === 'pick') return <span className="cw"><select {...common} dir="auto" onChange={(e) => w.set(c.k, e.target.value)}><option value="">—</option>{c.opts!.map((o, i) => <option key={i} value={i}>{pick(lang, o)}</option>)}</select><Mark m={m} /></span>;
+  if (c.as === 'pick') return <span className="cw"><select {...common} dir={lang === 'ar' && c.opts!.some((o) => isTx(o) && o[0] !== o[1]) ? 'rtl' : 'ltr'} onChange={(e) => w.set(c.k, e.target.value)}><option value="">—</option>{c.opts!.map((o, i) => <option key={i} value={i}>{pick(lang, o)}</option>)}</select><Mark m={m} /></span>;
   const n = c.size ?? (c.as === 'dec' ? 4 : 6); const rest = { ...common, dir: 'ltr' as const, spellCheck: false, autoCapitalize: 'off', autoComplete: 'off', inputMode: (c.as === 'bin' || (c.as === 'dec' && !c.want.startsWith('-')) ? 'numeric' : 'text') as 'text' };
   if (n > 24) return <span className="cw wide"><textarea {...rest} rows={2} onChange={(e) => w.set(c.k, e.target.value.replace(/\n/g, ''))} /><Mark m={m} /></span>;
   return <span className="cw"><input {...rest} style={{ width: `calc(${Math.max(n, 2)}ch + 32px)` }} onChange={(e) => w.set(c.k, e.target.value)} /><Mark m={m} /></span>;

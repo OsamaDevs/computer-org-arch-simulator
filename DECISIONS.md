@@ -37,7 +37,7 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **Shifts of R = 11011101.** One chained sequence: shl, then cir, shr, cil (as in Sheet 1 Q7).
 - **ALSU serial inputs** are 0.
 - **Register clear** acts at the clock pulse.
-- **RTL playground** uses 8-bit registers and an 8-word memory. `R3 ← M[R3]` stands for the sheet's `R5 ← M[R5]`, and `AR ← R1 + R2` for `AR ← AR + BR`.
+- **RTL playground** uses 8-bit registers and an 8-word memory. `R3 ← M[R3]` stands for the sheet's `R5 ← M[R5]`. BR was added, so the page can run Sheet 1 Q4 as it is printed.
 - **Common bus** destination registers are R0–R3, as on the slide.
 - **Sheet 1 Q6** is a second mode of the arithmetic circuit page.
 - **Base converter.** Decimal fractions are not converted to other bases (not in the course). Octal is included.
@@ -67,6 +67,19 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **Sheet programs on `/mips`** load only the task and the setup lines until the question was tried. The two questions without a program to write (Sheet 3 Q3, Sheet 4 Q2) leave the editor as it is.
 - **Run** goes at 5 lines per second in long programs and 2 in short ones, because a phone has no room for the speed menu.
 - **Code ligatures are off**, so `!=` and `>=` look the way they are typed.
+
+## Lesson choices (Chapters 1 to 4, December 2026)
+- **Drawing tray.** It has only the parts that register transfer needs: AND, OR, registers, an adder and the clock. A wire is drawn with two taps, start and end, because dragging is hard on a phone and impossible with a keyboard.
+- **What the tray refuses.** A wire that makes no sense at all (a clock into a gate) is refused at once, with the reason. A wire that is only wrong for this statement is allowed, and Check names it.
+- **Two AND gates for `yT2`** are accepted, with the remark that one is enough.
+- **A register that is not needed** is offered for the swap, because a third register is the usual first idea.
+- **"I fill them in"** is the first choice on the pages with written steps: base converter, complements, subtraction, signed numbers, flip-flops and the RTL playground. "Show them" gives the old page. The choice is remembered.
+- **Not everywhere.** ASCII and "One pattern, many meanings" are tables to look at, so they have no steps to fill in. Conversions with more than 9 divisions show their steps directly.
+- **K-map.** A tap on a cell first "draws my own group". Changing the cells and seeing the answer is the second choice.
+- **Full adder** opens on design step 1, not on the finished circuit.
+- **Small circuits in Watch** stand closer together on a phone, so they fit without a swipe. The circuits in Try keep their size, because their inputs are tapped.
+- **Arabic names.** Each idea has one Arabic name on all pages: المتمم الأول, المتمم الثاني, مفكك الترميز, الناخب, الحمل, قلّاب.
+- **"You meet it again"** closes a lesson of Chapters 1 to 4 when a later chapter uses the same idea.
 
 ## MIPS choices
 - **Engine.** `@specy/mips` 4.3.0, exactly pinned. It loads on `/mips` and on the Chapter 6 and 7 pages that run code, and only one instance is live at a time.

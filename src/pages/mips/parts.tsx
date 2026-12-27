@@ -53,8 +53,8 @@ export function RegCards({ m, names, base = 'dec', vars }: { m: Mips; names: rea
   return <div className="regcards" dir="ltr">{names.map((n) => { const i = REG.indexOf(n as never); const v = snap?.r[i] ?? 0; const ch = last && last.before.r[i] !== last.after.r[i]; return <div key={n} className={'rc' + (ch ? ' chg' : '')} data-reg={n} data-value={v}><b>{n}{C[n] && <em> ({C[n]})</em>}</b><span key={m.view.v}>{fmt32(v, ['$sp', '$ra', '$gp'].includes(n) || (v >>> 0) >= 0x400000 && base === 'dec' && v > 0 ? 'hex' : base)}</span></div>; })}</div>;
 }
 export function RegTable({ m, base }: { m: Mips; base: Base }) {
-  const { t } = useI18n(); const { snap, last, stale } = m.view; if (!snap) return null;
-  const row = (n: string, num: string, r: string, v: number, was?: number) => <tr key={n} className={last && was !== v ? 'cur' : ''} data-reg={n} data-value={v}><th scope="row">{n}</th><td>{num}</td><td className="rl"><Txt k={r as Key} terms={false} /></td><td className="rv">{fmt32(v, base)}</td></tr>;
+  const { t, lang } = useI18n(); const { snap, last, stale } = m.view; if (!snap) return null;
+  const row = (n: string, num: string, r: string, v: number, was?: number) => <tr key={n} className={last && was !== v ? 'cur' : ''} data-reg={n} data-value={v}><th scope="row">{n}</th><td>{num}</td><td className="rl"><bdi dir={lang === 'ar' ? 'rtl' : 'ltr'}><Txt k={r as Key} terms={false} /></bdi></td><td className="rv">{fmt32(v, base)}</td></tr>;
   return <>{stale && <p className="hint" data-testid="stale"><Txt k="mp.stale" terms={false} /></p>}<div className={'tablewrap regs' + (stale ? ' stale' : '')} dir="ltr" tabIndex={0} role="region" aria-label={t('mp.regsT')}><table><thead><tr><th>{t('mp.name')}</th><th>{t('mp.num')}</th><th>{t('mp.role')}</th><th>{t('mp.val')}</th></tr></thead><tbody>
     {REG.map((n, i) => row(n, '$' + i, `role.${role(i)}`, snap.r[i], last?.before.r[i] ?? snap.r[i]))}
     {(['pc', 'hi', 'lo'] as const).map((k) => <tr key={k} className={last && k !== 'pc' && last.before[k] !== snap[k] ? 'cur' : ''}><th scope="row">{k}</th><td /><td /><td className="rv">{fmt32(snap[k], k === 'pc' ? 'hex' : base)}</td></tr>)}

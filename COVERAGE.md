@@ -2,7 +2,7 @@
 
 Every item of the specification (sections 5 and 6), its route and its tests.
 Every route is also covered by `e2e/site.spec.ts`: it is opened and operated at 360 × 800 and 1440 × 900, in English and Arabic.
-Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `sheets`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
+Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `draw`, `teach`, `nav`, `mips`, `i18n`, `sheets`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
 
 ## Chapter 1 — Digital logic circuits
 
@@ -16,6 +16,8 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | Combinational design in five steps: full adder; half adder | `/ch1/adder` | ch12: adders |
 | ✓ | Flip-flops SR, D, JK, T, timing diagram, SR = 11 indeterminate | `/ch1/flipflops` | ch12: flip-flops |
 | ✓ | Sequential circuit of Fig. 1-25 with state table | `/ch1/sequential` | ch12: Fig. 1-25 circuit equals its equations |
+| ✓ | K-map: the student draws the groups first, and hears why a group is too small or not legal | `/ch1/kmap` | draw: when a group can grow; any equal and equally short expression is right |
+| ✓ | Five-part lesson on every page, with pictures and three questions | all of Chapter 1 | lessons: Chapter 1; e2e/lessons |
 
 ## Chapter 2 — Digital components
 
@@ -30,6 +32,7 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | Universal shift register, four functions and clear | `/ch2/universal-shift` | ch12: registers |
 | ✓ | Memory unit: k and n, write and read steps, non-destructive read, 16 lines = 64K | `/ch2/memory` | UI test |
 | ✓ | ROM as a programmable combinational circuit, ROM vs RAM, ROM types | `/ch2/rom` | UI test |
+| ✓ | Five-part lesson on every page, with pictures and three questions | all of Chapter 2 | lessons: Chapter 2; e2e/lessons |
 
 ## Chapter 3 — Data representation
 
@@ -42,6 +45,8 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | Unsigned subtraction, both cases | `/ch3/subtraction` | ch34: unsigned subtraction, slide examples and exhaustive 5 bits |
 | ✓ | Signed numbers ±14 and the number wheel | `/ch3/signed` | ch34: signed ±14 and round trips |
 | ✓ | Signed addition with moving carries, four ±6 ±13 presets | `/ch3/addition` | ch34 (signed additions) |
+| ✓ | "I fill them in": conversion, complement, subtraction and signed steps as empty boxes | `/ch3/bases`, `/ch3/complements`, `/ch3/subtraction`, `/ch3/signed` | draw: 37 to binary, over 300 conversions, 84 − 67 and 67 − 84, −127 to 127 |
+| ✓ | Five-part lesson on every page, with pictures and three questions | all of Chapter 3 | lessons: Chapter 3; e2e/lessons |
 
 ## Chapter 4 — Register transfer and microoperations
 
@@ -56,6 +61,8 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | 16 logic microoperations, one-stage circuit, ∨ vs + | `/ch4/logic` | ch34: 16 logic functions match their Boolean formulas |
 | ✓ | Shifts shl, shr, cil, cir, ashl, ashr, lost and inserted bit, V | `/ch4/shifts` | ch34: R = 11011101 sequence; shifts over all bytes |
 | ✓ | Arithmetic Logic Shift Unit, 14 operations | `/ch4/alsu` | ch34: ALSU over all A, B, selects and carry |
+| ✓ | "Draw the hardware": gates, registers, adder and wires, with a check that names the mistake | `/ch4/rtl`, `/sheets/1` | draw: the drawings of Sheet 1 Q1 and Q4, 120 generated drawings, the likely mistakes by name, refused wires; e2e/draw: touch, keyboard, undo, reload |
+| ✓ | Five-part lesson on every page, with pictures and three questions | all of Chapter 4 | lessons: Chapter 4; e2e/lessons |
 
 ## Chapter 5 — The basic computer
 

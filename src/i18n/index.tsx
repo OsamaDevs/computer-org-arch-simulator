@@ -55,12 +55,14 @@ export function Term({ name, children }: { name: string; children?: ReactNode })
     </span>
   );
 }
+/** "F (Name" whose bracket closes later, in the Arabic text, is two runs: the bracket then belongs to the Arabic sentence. */
+const atBracket = (r: string): string[] => { let open = -1, depth = 0; for (let i = 0; i < r.length; i++) { if (r[i] === '(') { if (!depth++) open = i; } else if (r[i] === ')' && depth) depth--; } return depth && open > 0 && r[open - 1] === ' ' ? [r.slice(0, open - 1), r.slice(open)] : [r]; };
 /** Split Arabic text into plain parts and left-to-right runs (Latin words, digits, code). */
 export function runs(s: string): [string, boolean][] {
   const out: [string, boolean][] = []; let last = 0;
   for (const m of s.matchAll(latinRun)) {
     let at = m.index;
-    for (const piece of m[0].split(/(?<=[^.\s]{2}\.) (?=[A-Z])/)) {
+    for (const piece of m[0].split(/(?<=[^.\s]{2}\.) (?=[A-Z])/).flatMap(atBracket)) {
       const [a, b] = trimRun(piece);
       if (a < b) { if (at + a > last) out.push([s.slice(last, at + a), false]); out.push([piece.slice(a, b), true]); last = at + b; }
       at += piece.length + 1;

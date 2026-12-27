@@ -36,8 +36,8 @@ export function Lesson(o: LessonProps) {
 }
 /** Register usage, as the sheets write it: $s1 : g. A register without a C name shows its job. */
 export function Usage({ p }: { p: Prog }) {
-  const { t } = useI18n(); const C = varsOf(p.vars); const arr = new Set([p.array?.label, p.array2?.label]); const named = new Set(C.map(([, x]) => x)); const rest = p.regs.filter((r) => !named.has(r)); if (!p.regs.length) return null;
-  return <section className="usage" data-testid="vars"><h3>{t(p.recipe ? 'mp.rec.list' : 'mp.usage')}</h3><ul dir="ltr">{[...C].sort((a, b) => REG.indexOf(a[1] as never) - REG.indexOf(b[1] as never)).map(([c, x]) => <li key={c}><span className="vh">{c} = {x}</span><code aria-hidden="true"><b>{x}</b> : {arr.has(c) ? t('mp.baseof', { n: c }) : c}</code></li>)}{rest.map((x) => <li key={x} className="rl"><code><b>{x}</b> : </code><bdi>{t(`use.${role(REG.indexOf(x as never))}` as Key)}</bdi></li>)}</ul></section>;
+  const { t, lang } = useI18n(); const C = varsOf(p.vars); const arr = new Set([p.array?.label, p.array2?.label]); const named = new Set(C.map(([, x]) => x)); const rest = p.regs.filter((r) => !named.has(r)); if (!p.regs.length) return null;
+  return <section className="usage" data-testid="vars"><h3>{t(p.recipe ? 'mp.rec.list' : 'mp.usage')}</h3><ul dir="ltr">{[...C].sort((a, b) => REG.indexOf(a[1] as never) - REG.indexOf(b[1] as never)).map(([c, x]) => <li key={c}><span className="vh">{c} = {x}</span><code aria-hidden="true"><b>{x}</b> : {arr.has(c) ? <bdi dir={lang === 'ar' ? 'rtl' : 'ltr'}>{t('mp.baseof', { n: c })}</bdi> : c}</code></li>)}{rest.map((x) => <li key={x} className="rl"><code><b>{x}</b> : </code><bdi>{t(`use.${role(REG.indexOf(x as never))}` as Key)}</bdi></li>)}</ul></section>;
 }
 const STAGE = ['load', 'calc', 'store'] as const;
 /** The program, line by line. Setup lines sit in a grey block, and the comments have a column of their own. */
