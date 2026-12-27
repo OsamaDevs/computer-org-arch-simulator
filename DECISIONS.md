@@ -42,6 +42,18 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **Sheet 1 Q6** is a second mode of the arithmetic circuit page.
 - **Base converter.** Decimal fractions are not converted to other bases (not in the course). Octal is included.
 
+## Lesson choices (Chapter 5, December 2026)
+- **Five parts on one page**: The problem, Watch, Try, Predict, Check yourself. "Go straight to Try" hides the first two on every lesson and is remembered.
+- **"Talks" and "listens"** stand for "puts its word on the bus" and "loads from the bus". The names LD, Read and S2 S1 S0 come right after.
+- **Slow motion** draws seven parts only. The timing name (T0…) is shown, and SC is explained after the last pulse.
+- **Beginner view of the machine.** Flowchart, timing signals and flip-flops start switched off and the choice is remembered. On the input-output page the flip-flops start switched on, because the page is about them.
+- **The first program** of the machine is a small one (ADD 016, AND 017), not a sheet question. Sheet 2 Q7, Q8 and Q9 are one tap away, under "From Sheet 2".
+- **Phones.** The machine has five tabs: Machine, Trace, Flowchart, Memory, Program. The pulse, its reason and the Step button stay at the bottom of the screen.
+- **Binary working** is shown for ADD and AND only, the two operations Sheet 2 asks for.
+- **Control logic.** The encoder is not found by scanning rows, so it opens as a finished circuit. "Show the finished circuit" gives the old page.
+- **Lesson questions** never use the numbers of the paper, and they do not count in the progress of the sheets.
+- **Signals → transfer** uses the same nine transfers as the other direction, from one word on the bus to two at once.
+
 ## MIPS choices
 - **Engine.** `@specy/mips` 4.3.0, exactly pinned. It loads on `/mips` and on the Chapter 6 and 7 pages that run code, and only one instance is live at a time.
 - **Long programs** run in chunks and pause after 5 million instructions.

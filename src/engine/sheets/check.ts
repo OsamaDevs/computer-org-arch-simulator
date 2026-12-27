@@ -1,6 +1,7 @@
 /** Judges an answer and names the likely mistake. Programs are judged in mipsCheck.ts, because they have to run. */
 import { applyControls, BUS, grade, newCpu, type Controls, type Cpu, type Reg } from '../basic';
-import { DESIGNS, exclusive, TABLE } from '../control';
+import { DESIGNS, exclusive } from '../control';
+import { isScan, judgeRows, rowsOf } from '../method';
 import { evalNet } from '../net';
 import { evalAst, LogicError, parse, type Ast } from '../logic';
 import { REG } from '../mips/isa';
@@ -110,18 +111,16 @@ function checkOrder(w: Extract<Work, { t: 'order' }>, a: Answer): Report {
 }
 
 /* ---- rows of the control table and the Boolean expression ---- */
-export const wantRows = (id: string) => { const d = DESIGNS.find((q) => q.id === id)!; return TABLE.map((r, i) => (d.find.test(r.micro) ? i : -1)).filter((i) => i >= 0); };
+export const wantRows = rowsOf;
 /** Reads names such as RT1 or D7'IT3 by giving each signal a letter of its own. */
-function readSum(s: string, names: string[]): Ast | null {
+export function readSum(s: string, names: string[]): Ast | null {
   const t = tidy(s).toUpperCase().replace(/^\s*[A-Z]+\s*=/, '').replace(/[∧&]/g, '·').replace(/∨/g, '+'); const sorted = [...names].sort((a, b) => b.length - a.length); let o = '';
-  for (let i = 0; i < t.length;) { const n = sorted.find((q) => t.startsWith(q, i)); if (n) { o += String.fromCharCode(97 + names.indexOf(n)); i += n.length; } else if (/[A-Z0-9]/.test(t[i])) return null; else o += t[i++]; }
+  for (let i = 0; i < t.length;) { const n = sorted.find((q) => t.startsWith(q.toUpperCase(), i)); if (n) { o += String.fromCharCode(97 + names.indexOf(n)); i += n.length; } else if (/[A-Z0-9]/.test(t[i])) return null; else o += t[i++]; }
   try { return parse(o); } catch { return null; }
 }
 function checkRows(w: Extract<Work, { t: 'rows' }>, a: Answer): Report {
-  const got = (a.rows ? a.rows.split(',') : []).filter(Boolean).map(Number), need = wantRows(w.id); if (!got.length && !a.eq?.trim()) return { ...EMPTY, say: [x('Tick at least one row first.', 'حدد صفًا واحدًا على الأقل أولًا.')] }; const d = DESIGNS.find((q) => q.id === w.id)!; const say: Say[] = []; const read = w.id === 'read';
-  const extra = got.find((i) => !need.includes(i)), miss = need.filter((i) => !got.includes(i));
-  if (extra !== undefined) { const r = TABLE[extra]; const other = read ? /M\[AR\] ←/.test(r.micro) : /← M\[AR\]/.test(r.micro); say.push(other ? read ? x(`${r.ctl} writes to memory: M[AR] is on the left of the arrow. READ needs it on the right.`, `${r.ctl} يكتب في الذاكرة: M[AR] على يسار السهم. تحتاج READ إليها على يمينه.`) : x(`${r.ctl} reads memory: M[AR] is on the right of the arrow. WRITE needs it on the left.`, `${r.ctl} يقرأ من الذاكرة: M[AR] على يمين السهم. تحتاج WRITE إليها على يساره.`) : x(`${r.ctl} does not use memory at all.`, `${r.ctl} لا يستخدم الذاكرة إطلاقًا.`)); }
-  else if (miss.length) say.push(x(`Rows still missing: ${miss.length}. Look for ${read ? '← M[AR]' : 'M[AR] ←'} in every row, down to the last one.`, `الصفوف الناقصة: ${miss.length}. ابحث عن ${read ? '← M[AR]' : 'M[AR] ←'} في كل صف حتى آخر الجدول.`));
+  const got = (a.rows ? a.rows.split(',') : []).filter(Boolean).map(Number); if (!got.length && !a.eq?.trim()) return { ...EMPTY, say: [x('Tick at least one row first.', 'حدد صفًا واحدًا على الأقل أولًا.')] }; const d = DESIGNS.find((q) => q.id === w.id)!; const say: Say[] = [];
+  const fault = isScan(w.id) ? judgeRows(w.id, got).say : null; if (fault) say.push(fault);
   const cells: Record<string, boolean> = { rows: !say.length }; if (say.length) return { ok: false, cells, say };
   if (!a.eq?.trim()) return { ok: false, cells, say: [x(`The rows are right. Now join their conditions with + and write ${w.out}.`, `الصفوف صحيحة. اربط الآن شروطها بعلامة + واكتب ${w.out}.`)] };
   const names = d.net.inputs, ast = readSum(a.eq, names); if (!ast) return { ok: false, cells: { ...cells, eq: false }, say: [x(`Use only these signals: ${names.join(', ')}. Write + for OR.`, `استخدم هذه الإشارات فقط: ${names.join(', ')}. اكتب + بمعنى OR.`)] };

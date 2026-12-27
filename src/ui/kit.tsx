@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bit, flipBit } from '../engine/bits';
 import { Gloss, Lab, Txt, useI18n, type Key, type Msg } from '../i18n';
 
@@ -6,6 +6,11 @@ export function useNarrow(q = '(max-width: 720px)') {
   const [n, set] = useState(() => matchMedia(q).matches);
   useEffect(() => { const m = matchMedia(q); const f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [q]);
   return n;
+}
+/** True inside a lesson: the lesson already shows the title, so the simulator does not repeat it. */
+export const InLesson = createContext(false);
+export function SimHead({ id, title, what, h }: { id: string; title?: Key; what?: Key; h?: string }) {
+  return <header>{!useContext(InLesson) && <h2 id={h}><Txt k={title ?? (`${id}.title` as Key)} terms={false} /></h2>}<p className="what"><Txt k={what ?? (`${id}.what` as Key)} /></p></header>;
 }
 /** Heading of the sentence box: before anything ran, after a step, the outcome, or facts about a chosen part. */
 export type Phase = 'before' | 'now' | 'result' | 'about';
@@ -20,10 +25,10 @@ interface SimProps {
 export function Sim({ id, children, now, table, presets, time, notes, legend, extra, phase = 'result', title, what, layout }: SimProps) {
   const msgs = now ? (Array.isArray(now) ? now : [now]) : [];
   const { t } = useI18n();
-  const h = useId();
+  const h = useId(); const inside = useContext(InLesson);
   return (
-    <article className="sim" data-sim={id} aria-labelledby={h}>
-      <header><h2 id={h}><Txt k={title ?? (`${id}.title` as Key)} terms={false} /></h2><p className="what"><Txt k={what ?? (`${id}.what` as Key)} /></p></header>
+    <article className="sim" data-sim={id} aria-labelledby={inside ? undefined : h} aria-label={inside ? t(title ?? (`${id}.title` as Key)) : undefined}>
+      <SimHead id={id} title={title} what={what} h={h} />
       <div className={'simgrid' + (table || presets?.length || notes ? (layout ? ' ' + layout : '') : ' one')}>
         <div className="main">
           {children}

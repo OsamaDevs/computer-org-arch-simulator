@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { disasm, fieldSizes, IOI, MRI, RRI } from '../../engine/basic';
 import { bin, bit, flipBit, hex } from '../../engine/bits';
 import { Txt, useI18n } from '../../i18n';
 import { BitRow, Field, Frame, Row, Seg, Sim, Table } from '../../ui/kit';
 import { Text, Wire } from '../../ui/svg';
 
-export function Format() {
-  const { t } = useI18n(); const [w, setW] = useState(0x932e);
+/** Lets the prediction below show its case here. */
+type Demo = { demo?: { current: (() => void) | null } };
+const useDemo = (demo: Demo['demo'], run: () => void) => useEffect(() => { if (demo) demo.current = run; });
+export function Format({ demo }: Demo) {
+  const { t } = useI18n(); const [w, setW] = useState(0x932e); useDemo(demo, () => setW(0x1024));
   const op = (w >> 12) & 7, i = bit(w, 15), name = disasm(w).split(' ')[0];
   const all: [string, string, number][] = [...MRI.map((m, k): [string, string, number] => [m, `${hex(k, 1)}xxx / ${hex(k + 8, 1)}xxx`, (w & 0x8fff) | (k << 12)]), ...Object.entries({ ...RRI, ...IOI }).map(([m, v]): [string, string, number] => [m, hex(v, 4), v])];
   const cur = all.findIndex(([m]) => m === name);
@@ -21,9 +24,9 @@ export function Format() {
     <Seg label={t('c5.addr.mode')} value={i} options={[{ v: 0, l: '0' }, { v: 1, l: '1' }]} onChange={(v) => v !== i && setW(flipBit(w, 15))} />
   </Sim>;
 }
-export function Addressing() {
+export function Addressing({ demo }: Demo) {
   const { t } = useI18n(); const [I, setI] = useState<0 | 1>(0); const [a, setA] = useState(457); const [ptr, setPtr] = useState(1350); const [v, setV] = useState(25);
-  const at = I ? 35 : 22, eff = I ? ptr : a; const okA = (s: string) => /^\d{1,4}$/.test(s) && +s < 4096;
+  useDemo(demo, () => { setI(1); setA(200); setPtr(500); setV(7); }); const at = I ? 35 : 22, eff = I ? ptr : a; const okA = (s: string) => /^\d{1,4}$/.test(s) && +s < 4096;
   const row = (y: number, l: string, body: React.ReactNode, on = false) => <g className={'box k-address' + (on ? ' on' : '')}><rect x={64} y={y} width={206} height={34} />{body}<Text x={58} y={y + 22} a="end">{l}</Text></g>;
   return <Sim id="c5.addr" legend={['address', 'data']}
     now={[{ k: I ? 'c5.addr.i' : 'c5.addr.d', v: { a: eff, p: a, v } }, { k: I ? 'c5.addr.refs3' : 'c5.addr.refs2' }]}
@@ -43,15 +46,15 @@ export function Addressing() {
   </Sim>;
 }
 const K = (n: number) => (n >= 2 ** 20 ? n / 2 ** 20 + 'M' : n >= 1024 ? n / 1024 + 'K' : String(n));
-export function Fields() {
-  const { t } = useI18n(); const [o, set] = useState({ wordBits: 32, words: 2 ** 18, regs: 64, indirect: true });
+export function Fields({ demo }: Demo) {
+  const { t } = useI18n(); const [o, set] = useState({ wordBits: 24, words: 2 ** 16, regs: 16, indirect: true }); useDemo(demo, () => set({ wordBits: 24, words: 2 ** 13, regs: 16, indirect: true }));
   const f = fieldSizes({ ...o, ops: 1 }); const bad = f.spare < 1;
   const parts: [string, number, string][] = ([['I', f.i, 'control'], ['Opcode', Math.max(f.spare, 0), 'control'], [t('c5.fields.reg'), f.reg, 'data'], [t('c5.fields.addr'), f.addr, 'address']] as [string, number, string][]).filter((p) => p[1] > 0);
   return <Sim id="c5.fields" now={bad ? { k: 'c5.fields.bad', v: { u: f.used + 1, w: o.wordBits } } : [{ k: 'c5.fields.now', v: { m: K(o.words), a: f.addr, n: o.words, op: f.spare, k: 2 ** f.spare } }, { k: 'c5.fields.mem2', v: { w: o.wordBits, a: f.addr } }]}
-    presets={[{ label: '256K × 32, 64 registers, I', run: () => set({ wordBits: 32, words: 2 ** 18, regs: 64, indirect: true }) }, { label: '4K × 16, I', run: () => set({ wordBits: 16, words: 4096, regs: 1, indirect: true }) }, { label: '64K × 24, 16 registers', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: false }) }]}>
+    presets={[{ label: '64K × 24, 16 registers, I', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: true }) }, { label: 'Sheet 2 Q1: 256K × 32, 64 registers, I', run: () => set({ wordBits: 32, words: 2 ** 18, regs: 64, indirect: true }) }, { label: '4K × 16, I', run: () => set({ wordBits: 16, words: 4096, regs: 1, indirect: true }) }, { label: '64K × 24, 16 registers, no I', run: () => set({ wordBits: 24, words: 65536, regs: 16, indirect: false }) }]}>
     <div className="fieldbar" dir="ltr" role="img" aria-label={parts.map((p) => `${p[0]} ${p[1]}`).join(', ')}>{parts.map(([l, n, k]) => <span key={l} className={'k-' + k} style={{ flexGrow: n }}><b>{n}</b><small>{l}</small></span>)}</div>
     <Row><Seg label={t('c5.fields.word')} value={o.wordBits} options={[16, 24, 32].map((v) => ({ v, l: v }))} onChange={(v) => set({ ...o, wordBits: v })} /><Seg label={t('c5.fields.ind')} value={o.indirect ? 1 : 0} options={[{ v: 1, l: t('c5.fields.yes') }, { v: 0, l: t('c5.fields.no') }]} onChange={(v) => set({ ...o, indirect: !!v })} /></Row>
-    <Row><label className="field"><span>{t('c5.fields.mem')}</span><select dir="ltr" value={o.words} onChange={(e) => set({ ...o, words: +e.target.value })}>{[10, 11, 12, 14, 16, 18, 20].map((b) => <option key={b} value={2 ** b}>{K(2 ** b)}</option>)}</select></label>
+    <Row><label className="field"><span>{t('c5.fields.mem')}</span><select dir="ltr" value={o.words} onChange={(e) => set({ ...o, words: +e.target.value })}>{[10, 11, 12, 13, 14, 15, 16, 18, 20].map((b) => <option key={b} value={2 ** b}>{K(2 ** b)}</option>)}</select></label>
       <label className="field"><span>{t('c5.fields.regs')}</span><select dir="ltr" value={o.regs} onChange={(e) => set({ ...o, regs: +e.target.value })}>{[1, 8, 16, 32, 64, 128].map((b) => <option key={b} value={b}>{b === 1 ? '—' : b}</option>)}</select></label></Row>
   </Sim>;
 }

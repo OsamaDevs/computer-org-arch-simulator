@@ -26,15 +26,15 @@ export function GridView({ g, w, label }: { g: { head?: Lbl[]; rows: (Lbl | Cell
       return <tr key={i}>{r.map((c, j) => (isCell(c) ? <td key={j} className="in">{w && <Box c={c} w={w} />}</td> : <td key={j} className={isTx(c) ? 'tx' : ''} dir={isTx(c) ? 'auto' : undefined}><L l={c} /></td>))}</tr>; })}</tbody></table></div>;
 }
 /** One line of notation. The arrow and the prime are hard to find on a phone keyboard, so there are keys for them. */
-function Line({ k, label, w, keys, hold }: { k: string; label: ReactNode; w: W; keys: string[]; hold: string }) {
+export function Line({ k, label, w, keys, hold }: { k: string; label: ReactNode; w: W; keys: string[]; hold: string }) {
   const { t } = useI18n(); const ref = useRef<HTMLInputElement>(null); const v = w.a[k] ?? '', m = mark(w.r, k);
   const put = (s: string) => { const e = ref.current!; const a = e.selectionStart ?? v.length, b = e.selectionEnd ?? a; w.set(k, v.slice(0, a) + s + v.slice(b)); requestAnimationFrame(() => { e.focus(); e.setSelectionRange(a + s.length, a + s.length); }); };
   return <div className="qline"><label><span className="ql">{label}</span><span className="cw wide"><input ref={ref} dir="ltr" data-k={k} className={'cell ' + m} aria-invalid={m === 'no' || undefined} value={v} placeholder={hold} spellCheck={false} autoCapitalize="off" autoComplete="off" onChange={(e) => w.set(k, e.target.value)} /><Mark m={m} /></span></label>
     <span className="keys" dir="ltr">{keys.map((s) => <button key={s} type="button" className="key" aria-label={t('sh.ins', { s })} onClick={() => put(s)}>{s}</button>)}</span></div>;
 }
 const LDS = ['AR', 'PC', 'DR', 'AC', 'IR', 'TR'];
-const Tick = ({ on, set, children, k }: { on: boolean; set: () => void; children: ReactNode; k?: string }) => <label className="tick" data-k={k}><input type="checkbox" checked={on} onChange={set} /><span>{children}</span></label>;
-const flip = (s: string | undefined, v: string, order?: string[]) => { const l = s ? s.split(',') : []; const n = l.includes(v) ? l.filter((q) => q !== v) : [...l, v]; return (order ? n.sort((a, b) => order.indexOf(a) - order.indexOf(b)) : n).join(','); };
+export const Tick = ({ on, set, children, k }: { on: boolean; set: () => void; children: ReactNode; k?: string }) => <label className="tick" data-k={k}><input type="checkbox" checked={on} onChange={set} /><span>{children}</span></label>;
+export const flip = (s: string | undefined, v: string, order?: string[]) => { const l = s ? s.split(',') : []; const n = l.includes(v) ? l.filter((q) => q !== v) : [...l, v]; return (order ? n.sort((a, b) => order.indexOf(a) - order.indexOf(b)) : n).join(','); };
 
 export function Workspace({ work, w }: { work: Work; w: W }) {
   const { t, lang } = useI18n(); const on = (k: string, v: string) => (w.a[k] ?? '').split(',').includes(v);

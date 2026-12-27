@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { judgeAnswer } from '../../engine/sheets';
+import { judgeAnswer } from '../../engine/sheets/judge';
 import { isTx } from '../../engine/sheets/make';
 import type { Answer, PartDef, Report, Step } from '../../engine/sheets/types';
 import { useI18n } from '../../i18n';
@@ -17,7 +17,7 @@ export function Steps({ steps }: { steps: Step[] }) {
   return <div className="qsteps">{steps.map((s, i) => (isTx(s) ? <p key={i}><b>{++n}</b><span><T x={s} /></span></p> : 'code' in s ? <pre key={i} dir="ltr" tabIndex={0}>{s.code}</pre> : 'grid' in s ? <GridView key={i} g={s.grid} label={t('sh.sol')} /> : <Figure key={i} f={s.fig} />))}</div>;
 }
 /** One answerable part. `seed` 0 is the paper's own question; `keep` stores the draft and the progress on this device. */
-export function PartView({ qid, def, prev, seed: start = 0, keep = true, onStatus }: { qid: string; def: PartDef; /** The part above: text it already said is shown quietly. */ prev?: PartDef; seed?: number; keep?: boolean; onStatus?: (s: Status) => void }) {
+export function PartView({ qid, def, prev, seed: start = 0, keep = true, lesson, onStatus }: { /** A question of a lesson, not of a sheet. */ lesson?: boolean; qid: string; def: PartDef; /** The part above: text it already said is shown quietly. */ prev?: PartDef; seed?: number; keep?: boolean; onStatus?: (s: Status) => void }) {
   const { t } = useI18n(); const id = qid + def.id; const [d, setD] = useState<Draft>(() => (keep && read(id)) || fresh(start)); const [r, setR] = useState<Report | null>(null); const [busy, setBusy] = useState(false); const [ask, setAsk] = useState(false);
   const p = def.build(d.seed), work = p.work; const said = new Set(prev && !d.seed ? prev.build(0).task.map((x) => x[0]) : []); const self = work.t === 'self'; const fb = useRef<HTMLDivElement>(null); const sol = d.help.includes(3); const turn = useRef(0);
   useEffect(() => { if (keep) save('draft.' + id, JSON.stringify(d)); }, [d, id, keep]);
@@ -35,7 +35,7 @@ export function PartView({ qid, def, prev, seed: start = 0, keep = true, onStatu
   const cells = r?.cells ? Object.values(r.cells) : []; const W = { a: d.a, set, r, id };
   const similar = def.more && (sol || r?.ok || (keep && d.seed > 0)) && <button type="button" className="btn" data-testid="similar" onClick={() => renew(1 + Math.floor(Math.random() * 999999))}>{t('sh.similar')}</button>;
   return <form className="qpart" data-part={id} onSubmit={(e) => { e.preventDefault(); if (self) { if (wrote && !sol) compare(); } else void go(); }}>
-    {d.seed > 0 && keep && <p className="newnum"><b>{t('sh.new')}</b><button type="button" className="linkbtn" onClick={() => renew(0)}>{t('sh.paper')}</button></p>}
+    {d.seed > 0 && keep && <p className="newnum"><b>{t('sh.new')}</b><button type="button" className="linkbtn" onClick={() => renew(0)}>{t(lesson ? 'ls.firstq' : 'sh.paper')}</button></p>}
     <div className="qtask">{p.task.map((x, i) => <p key={i} className={said.has(x[0]) && i < p.task.length - 1 ? 'same' : undefined}><T x={x} /></p>)}{p.given?.code && <pre dir="ltr" tabIndex={0}>{p.given.code}</pre>}{p.given?.grid && <GridView g={p.given.grid} label={t('sh.q', { n: 1, m: 1 })} />}</div>
     <Workspace key={d.seed} work={work} w={W} />
     <div className="qbtns">

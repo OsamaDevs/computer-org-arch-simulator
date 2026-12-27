@@ -2,7 +2,7 @@
 
 Every item of the specification (sections 5 and 6), its route and its tests.
 Every route is also covered by `e2e/site.spec.ts`: it is opened and operated at 360 × 800 and 1440 × 900, in English and Arabic.
-Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`, `sheets`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
+Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `sheets`. The bugs B1–B19 of the December review have their own tests in `tests/bugs.test.ts` and `e2e/bugs.spec.ts`.
 
 ## Chapter 1 — Digital logic circuits
 
@@ -66,8 +66,11 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `mips`, `i18n`, `sheets`. The
 | ✓ | Instruction field sizes | `/ch5/field-sizes` | ch5: field sizes |
 | ✓ | Full machine, one clock pulse per step, 25 instructions, flowchart, editable memory and programs | `/ch5/machine` | ch5: required answers; all 25 instructions; hardware rules |
 | ✓ | Input-output and interrupt | `/ch5/io` | ch5: interrupt (three tests); INP, OUT, SKI, SKO, ION, IOF |
-| ✓ | Bus transfer trainer with explained mistakes and impossible transfers | `/ch5/bus-trainer` | ch5: each task is solved by its own answer; wrong select is reported; impossible transfers |
-| ✓ | Control logic design by scanning the table | `/ch5/control-logic` | ch5: control gates agree with the machine for every reachable state |
+| ✓ | Registers and the bus: trainer in both directions, signals tapped on the drawing, explained mistakes, impossible transfers | `/ch5/bus-trainer` | ch5: each task is solved by its own answer; wrong select is reported; impossible transfers. lessons.spec: tapping the drawing, signals → transfer, target stays in view |
+| ✓ | One instruction in slow motion: who talks, who listens, why now | `/ch5/slow-motion` | lessons: every pulse of five instructions, a reason for each pulse and a hint for each wrong tap |
+| ✓ | Register trace table filled by the student, binary working of ADD and AND | `/ch5/machine` | lessons: rows of Sheet 2 Q9, 7EC3 + 8B9F, C1A5 ∧ 93C6. lessons.spec: the table of Q9 row by row |
+| ✓ | Five-part lessons (Problem, Watch, Try, Predict, Check yourself) for all of Chapter 5 | `/ch5/…` | lessons: texts, own answers, named mistakes. lessons.spec: every stop, guess and question on both screens in both languages |
+| ✓ | Control logic in five steps: find the rows, copy, OR, factor, draw | `/ch5/control-logic` | ch5: control gates agree with the machine for every reachable state. lessons: the unfactored sum, the factored one and the circuit are equal |
 
 ## MIPS simulator (`/mips`)
 

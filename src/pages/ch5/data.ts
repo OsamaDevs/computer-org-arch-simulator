@@ -5,6 +5,8 @@ export const fmt = (v: number, bits: number, b: Base) => (b === 'hex' ? hex(v, M
 /** The instruction in words. When addresses are shown in decimal, its address is decimal too. */
 export const mnemonic = (w: number, b: Base) => (b === 'dec' && ((w >> 12) & 7) < 7 ? disasm(w).replace(/[0-9A-F]{3}$/, (a) => String(parseInt(a, 16))) : disasm(w));
 export interface Prog { id: string; src: string; pc: number; ac: number; e: 0 | 1; base?: Base; o?: { FGI?: 0 | 1; FGO?: 0 | 1; INPR?: number } }
+/** The first example: the two operations of the lesson above, with small numbers. */
+export const FIRST: Prog = { id: 'm.p0', src: '010: ADD 016\n011: AND 017\n012: HLT\n016: 0005\n017: 000A', pc: 0x10, ac: 7, e: 0 };
 export const PROGS: Prog[] = [
   { id: 'm.p1', src: '3AF: ADD I 32E\n32E: 09AC\n9AC: 8B9F', pc: 0x3af, ac: 0x7ec3, e: 0 },
   { id: 'm.p2', src: '010: BSA 020\n011: HLT\n021: CIL\n022: CMA\n023: BUN I 020', pc: 0x10, ac: 0xa000, e: 1 },

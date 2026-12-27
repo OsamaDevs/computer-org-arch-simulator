@@ -36,18 +36,18 @@ Questions live in `src/engine/sheets/`. Every expected answer is asserted in `te
 | | | | Part c: data inputs and address inputs of the memory | Taught: `/ch5/field-sizes` (added in Phase 2) |
 | | | | Bit numbers from left to right | Taught: `/ch5/format` |
 | Q2 Memory references | pick each reference | no | Direct 2, indirect 3 | Taught: `/ch5/addressing` |
-| Q3 Signals → transfer | write the transfer | yes | Bus codes, LD, Read | Sheet only → Phase 3 (the trainer works only from transfer to signals) |
+| Q3 Signals → transfer | write the transfer | yes | Bus codes, LD, Read | Taught: `/ch5/bus-trainer` (direction "Signals → transfer", added in Phase 3) |
 | Q3 again Transfer → signals | bus code, LD, memory, adder | yes | The same, the other way | Taught: `/ch5/bus-trainer` |
 | Q5 Not in one pulse | pulses in order | yes | What the bus system cannot do at once | Taught: `/ch5/bus-trainer` |
 | Q6 Binary → instruction | hex, instruction, meaning | yes | Bit 15 is I, bits 14–12 are the opcode | Taught: `/ch5/format` |
-| Q7 ADD I at 3AF | decode, binary sum, registers | yes | The fetch and the indirect cycle | Taught: `/ch5/machine` |
-| | | | 7EC3 + 8B9F worked in binary | Sheet only → Phase 3 |
+| Q7 ADD I at 3AF | decode, binary sum, registers | yes | The fetch and the indirect cycle, with a reason for every pulse | Taught: `/ch5/slow-motion`, `/ch5/machine`, `/ch5/addressing` |
+| | | | 7EC3 + 8B9F worked in binary, carry into E | Taught: `/ch5/machine` (part Watch, and "Show this in binary", added in Phase 3) |
 | Q8 BSA program | trace table | yes | BSA, CIL, CMA, BUN I | Taught: `/ch5/machine` |
-| | | | Filling a trace table by hand | Sheet only → Phase 3 |
+| | | | Filling a trace table by hand | Taught: `/ch5/machine` (Register trace table, added in Phase 3) |
 | Q9 Program at 010 | order, AC, PC, IR | yes | CLA, ADD, BUN, AND, HLT | Taught: `/ch5/machine` |
-| | | | C1A5 ∧ 93C6 worked in binary | Sheet only → Phase 3 |
+| | | | C1A5 ∧ 93C6 worked in binary | Taught: `/ch5/machine` ("Show this in binary", added in Phase 3) |
 | Q10 WRITE line | tick the table rows, write the expression | yes | Rows that contain `M[AR] ←` become gates | Taught: `/ch5/control-logic` |
-| | paper + checklist | yes | Finding the rows yourself in the full table | Sheet only → Phase 3 |
+| | paper + checklist | yes | Finding the rows yourself in the full table, then OR, factor, draw | Taught: `/ch5/control-logic` (five steps, added in Phase 3) |
 
 ## Sheet 3 — `/sheets/3` (Chapter 6)
 

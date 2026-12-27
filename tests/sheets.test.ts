@@ -1,27 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTIONS, SHEETS, judgeAnswer } from '../src/engine/sheets';
-import { cellsOf, judge, transferText, wantRows } from '../src/engine/sheets/check';
-import { isTx } from '../src/engine/sheets/make';
+import { judge, transferText, wantRows } from '../src/engine/sheets/check';
 import { DESIGNS, TABLE } from '../src/engine/control';
 import { ROUTES } from '../src/registry';
+import { cells, en, perfect, texts, wants } from './answers';
 import coverage from '../SHEET-COVERAGE.md?raw';
-import type { Answer, Cell, Part, Report, Work } from '../src/engine/sheets/types';
+import type { Part, Work } from '../src/engine/sheets/types';
 
 const Q = (id: string) => QUESTIONS.find((q) => q.id === id)!; const P = (id: string, p = 'a', seed = 0): Part => Q(id).parts.find((d) => d.id === p)!.build(seed);
-const cells = (p: Part): Cell[] => (p.work.t === 'grid' ? cellsOf(p.work.grid) : []); const wants = (p: Part) => Object.fromEntries(cells(p).map((c) => [c.k, c.as === 'pick' ? c.opts![+c.want] : c.want]));
-const en = (r: Report) => r.say.map((s) => (Array.isArray(s) ? s[0] : (s as { k: string }).k)).join(' | ');
-/** The answer of a student who does everything right. */
-function perfect(w: Work): Answer {
-  switch (w.t) {
-    case 'grid': return Object.fromEntries(cellsOf(w.grid).map((c) => [c.k, c.want])); case 'cond': return { s1: `${w.vars[0]}: ${w.ops[0]}`, s2: `${w.vars[0]}'${w.vars[1]}: ${w.ops[1]}` }; case 'transfer': return { s: transferText(w.want) };
-    case 'signals': return { bus: w.want.bus.toString(2).padStart(3, '0'), ld: w.want.ld.join(','), mem: w.want.read ? 'read' : w.want.write ? 'write' : '', alu: w.want.alu ?? '' };
-    case 'order': { const g = w.goal, i = (t: string) => String(w.pool.findIndex((p) => p.text === t)); const o = g.op.includes('+') ? '+' : '∧'; return { seq: (g.op === 'M[PC]' ? ['AR ← PC', `${g.reg} ← M[AR]`] : g.reg === 'AC' ? ['DR ← TR', `AC ← AC ${o} DR`] : ['AC ← DR, DR ← AC', `AC ← AC ${o} DR`, 'AC ← DR, DR ← AC']).map(i).join(',') }; }
-    case 'rows': return { rows: wantRows(w.id).join(','), eq: w.id === 'write' ? 'RT1 + (D3 + D5)T4 + D6T6' : "R'T1 + D7'IT3 + (D0 + D1 + D2 + D6)T4" }; case 'mips': return { src: w.spec.model }; case 'self': return { ticks: w.list.map((_, i) => i).join(',') };
-  }
-}
-/** Every text pair anywhere inside a value. */
-function* texts(v: unknown): Generator<readonly [string, string]> { if (isTx(v)) { if (v[0] === v[1]) return; if (/[؀-ۿ]/.test(v[1])) yield v as [string, string]; else if (v[0] !== v[1] && /[a-z]{3}/.test(v[0]) && !/^[$\w()←\[\], =+−-]*$/.test(v[0])) yield v as [string, string]; } else if (Array.isArray(v)) for (const q of v) yield* texts(q); else if (v && typeof v === 'object') for (const q of Object.values(v)) yield* texts(q); }
-
 describe('every part of every sheet', () => {
   it('has a lesson that exists, a unique id, and the numbering of the paper', () => {
     for (const q of QUESTIONS) { expect(q.learn.length, q.id).toBeGreaterThan(0); for (const l of q.learn) expect(ROUTES).toContain(l); } expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(QUESTIONS.length);

@@ -1,0 +1,20 @@
+/** Words of the lesson page itself. The lessons are data in src/engine/lessons. */
+export const lesson = {
+  'ls.1': ['The problem', 'المشكلة'], 'ls.2': ['Watch', 'شاهد'], 'ls.3': ['Try', 'جرّب'], 'ls.4': ['Predict', 'توقّع'], 'ls.5': ['Check yourself', 'اختبر نفسك'],
+  'ls.skip': ['Go straight to Try', 'اذهب مباشرة إلى «جرّب»'], 'ls.full': ['Show the lesson first', 'اعرض الدرس أولًا'],
+  'ls.stop': ['Stop {n} of {m}', 'المحطة {n} من {m}'], 'ls.next': ['Next', 'التالي'], 'ls.back': ['Back', 'السابق'], 'ls.again': ['Watch again', 'شاهد مرة أخرى'], 'ls.go': ['Now try it', 'جرّب الآن'],
+  'ls.choose': ['Think first. Then tap your answer.', 'فكّر أولًا ثم اضغط إجابتك.'], 'ls.right': ['Yes', 'نعم'], 'ls.demo': ['See it in the simulator', 'شاهده في المحاكي'],
+  'ls.three': ['Three questions. The last one is at the level of the sheet.', 'ثلاثة أسئلة. السؤال الأخير بمستوى ورقة التمارين.'], 'ls.solved': ['{n} of 3 solved', 'حُلّ {n} من 3'], 'ls.passed': ['You can do this lesson by yourself.', 'تستطيع حل هذا الدرس بنفسك.'],
+  'ls.qn': ['Question {n}', 'السؤال {n}'], 'ls.nextq': ['Next question', 'السؤال التالي'], 'ls.firstq': ['Back to the first question', 'عد إلى السؤال الأول'],
+  'ls.sheets': ['The same idea on the sheets', 'الفكرة نفسها في أوراق التمارين'], 'ls.nosheet': ['The four sheets do not ask about this. The slides do.', 'لا تسأل الأوراق الأربع عن هذا. لكنه موجود في الشرائح.'],
+  'ls.talks': ['talks', 'يتكلم'], 'ls.listens': ['listens', 'يستمع'], 'ls.who.t': ['Who talks?', 'من يتكلم؟'], 'ls.who.l': ['Who listens?', 'من يستمع؟'], 'ls.why': ['Why now?', 'لماذا الآن؟'],
+  'ls.r.PC': ['next instruction', 'التعليمة التالية'], 'ls.r.AR': ['address for memory', 'العنوان للذاكرة'], 'ls.r.IR': ['the instruction', 'التعليمة'], 'ls.r.DR': ['the number', 'العدد'], 'ls.r.AC': ['the result', 'النتيجة'], 'ls.r.ALU': ['Adder and logic', 'الجمع والمنطق'], 'ls.r.M': ['Memory', 'الذاكرة'],
+  'ls.mini': ['Program counter, address register, memory, instruction register, data register, adder and accumulator on one bus', 'عداد البرنامج ومسجل العنوان والذاكرة ومسجل التعليمة ومسجل البيانات والجامع والمراكم على ناقل واحد'],
+  'ls.word': ['The 16 bits of the instruction word', 'بتات كلمة التعليمة الـ 16'], 'ls.reads': ['Memory used: {n}', 'استُخدمت الذاكرة: {n}'],
+  'c5.slow.title': ['One instruction in slow motion', 'تعليمة واحدة بالحركة البطيئة'], 'c5.slow.what': ['Now you are the control unit. In each pulse, say who talks and who listens. You can tap the parts in the drawing.', 'أنت الآن وحدة التحكم. قل في كل نبضة من يتكلم ومن يستمع. يمكنك الضغط على الأجزاء في الرسم.'],
+  'ls.s.pick': ['Instruction', 'التعليمة'], 'ls.s.t': ['Pulse {t}: who talks?', 'النبضة {t}: من يتكلم؟'], 'ls.s.l': ['Pulse {t}: {w} talks. Who listens?', 'النبضة {t}: يتكلم {w}. من يستمع؟'], 'ls.s.l0': ['Pulse {t}: nobody talks. Who listens?', 'النبضة {t}: لا أحد يتكلم. من يستمع؟'],
+  'ls.s.tell': ['Tell me', 'أخبرني'], 'ls.s.next': ['Next pulse', 'النبضة التالية'], 'ls.s.done': ['Pulse {t} is done.', 'انتهت النبضة {t}.'], 'ls.s.end': ['{n} is finished after {m} pulses. SC goes back to 0, and the next instruction starts with T0.', 'انتهت {n} بعد {m} نبضات. يعود SC إلى 0 وتبدأ التعليمة التالية من T0.'],
+  'ls.s.log': ['What happened so far', 'ما حدث حتى الآن'], 'ls.s.pulse': ['Pulse', 'النبضة'], 'ls.s.transfer': ['Transfer', 'النقل'], 'ls.s.restart': ['Start again', 'ابدأ من جديد'], 'ls.s.empty': ['Each finished pulse will be written here.', 'ستُكتب هنا كل نبضة تنتهي.'],
+  'ls.nobody': ['nobody', 'لا أحد'], 'ls.nothing': ['nothing', 'لا شيء'], 'ls.kbd': ['Keyboard', 'لوحة المفاتيح'], 'ls.switch': ['switch', 'المفتاح'], 'ls.bell': ['bell', 'الجرس'], 'ls.ask': ['interrupt', 'مقاطعة'], 'ls.iofig': ['Keyboard, flags, PC and the first two words of memory', 'لوحة المفاتيح والأعلام و PC وأول كلمتين في الذاكرة'],
+  'ls.work': ['The addition column by column', 'الجمع عمودًا بعمود'], 'ls.carry': ['carry', 'الحمل'], 'ls.rowsome': ['Some rows of the control table', 'بعض صفوف جدول التحكم'],
+} as const;
