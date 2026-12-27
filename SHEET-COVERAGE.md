@@ -54,7 +54,7 @@ Questions live in `src/engine/sheets/`. Every expected answer is asserted in `te
 | Question | Workspace | New numbers | Step | Where it is taught |
 |---|---|---|---|---|
 | Q1 Short answers | self-check | no | ISA, CISC and RISC, parts of a computer, registers and memory | Taught: `/ch6/isa`, `/ch6/registers` |
-| Q2 C → MIPS | program, run and checked | yes | One instruction adds two values; `sll` multiplies by 2ⁿ | Taught: `/ch6/arithmetic`, `/ch6/shifts`, `/ch6/examples` |
+| Q2 C → MIPS | program, run and checked | yes | One instruction adds two values; `sll` multiplies by 2ⁿ | Taught: `/ch6/arithmetic`, `/ch6/shifts`, `/ch6/examples` (recipe: list, load, compute, store) |
 | Q3 Follow the bits | hex after each step | yes | `sll`, `andi` with a zero upper half, `srl`, `or` | Taught: `/ch6/logic`, `/ch6/shifts` |
 | Q4 Comment and machine code | pick the comment, fill the fields | yes | Field order; rd is written first and stands fourth | Taught: `/ch6/encoder`, `/ch6/registers` |
 | Q5 Arrays | program, run and checked | yes | Offset = index × 4; `lw`, compute, `sw` | Taught: `/ch6/load-store`, `/ch6/examples` |
@@ -66,13 +66,13 @@ Questions live in `src/engine/sheets/`. Every expected answer is asserted in `te
 | Question | Workspace | New numbers | Step | Where it is taught |
 |---|---|---|---|---|
 | Q1 if-else and two loops | program, run and checked | yes | `bne`, `beq`, `j`; index × 4 | Taught: `/ch7/decisions`, `/ch7/loops`, `/ch7/compare` |
-| | | | Why the branch tests the opposite condition | Sheet only → Phase 4 |
+| | | | Why the branch tests the opposite condition | Taught: `/ch7/decisions` (part Watch, and the table "Which branch skips the body?", added in Phase 4) |
 | Q2 Trace a loop | trace table | yes | `slt` and `beq … $0` leave the loop | Taught: `/ch7/loops`, `/ch7/compare` |
-| | | | Filling a trace table by hand | Sheet only → Phase 4 |
+| | | | Filling a trace table by hand | Taught: `/ch7/loops` ("while (a < b): trace", with other numbers, added in Phase 4) |
 | Q3 sumArray and countOccurrences | program, run and checked | yes | `jal`, `$a0`–`$a3`, `$v0`, `jr $ra` | Taught: `/ch7/functions`, `/ch7/loops` |
 | Q4 doubleArray | program, run and checked | yes | Save `$ra` before the inner `jal` | Taught: `/ch7/nested`, `/ch7/stack` |
-| | | | The address is computed again after `jal doubleValue` | Sheet only → Phase 4 |
-| | paper + checklist | no | Stack before, inside and after | Taught: `/ch7/stack` (step by step); the three pictures → Phase 4 |
+| | | | The address is computed again after `jal doubleValue` | Taught: `/ch7/nested` (last stop, and `A[i] = addFive(A[i])` with and without the second address, added in Phase 4) |
+| | paper + checklist | no | Stack before, inside and after | Taught: `/ch7/stack` and `/ch7/nested` (stops 1 to 6, and Before / After next to every push and pop, added in Phase 4) |
 | Q5 leaf | program, run and checked | yes | Push and pop `$s1`, `$s2` | Taught: `/ch7/stack`, `/ch7/functions` |
 | | paper + checklist | no | Stack before, inside and after | As Q4 |
 

@@ -6,7 +6,7 @@ import { Row, Seg, useNarrow } from '../../ui/kit';
 import type { Base } from '../ch5/data';
 import { Editor } from './Editor';
 import { BaseSeg, Explain, LineKey, MachineCode, MemTable, MipsBar, RegTable } from './parts';
-import { ANSWERS, Gate, openTo, useGate } from './Lesson';
+import { Gate, nameOf, openTo, useGate } from './Lesson';
 import { PROGRAMS, starterOf } from './programs';
 import { useMips } from './useMips';
 
@@ -17,7 +17,7 @@ export default function MipsPage() {
   const { t } = useI18n(); const narrow = useNarrow('(max-width: 960px)'); const [start] = useState(() => load('code') ?? PROGRAMS.hello.src);
   const [code, setCode] = useState(start); const m = useMips(start); const { view: v } = m; const [tab, setTab] = useState<Tab>('code'); const [base, setBase] = useState<Base>('hex'); const [seg, setSeg] = useState<'data' | 'stack' | 'gp'>('data'); const [speed, setSpeed] = useState(5); const [bps, setBps] = useState<ReadonlySet<number>>(new Set()); const [ans, setAns] = useState(''); const [pick, setPick] = useState(''); const gate = useGate(pick);
   const put = (s: string) => { setCode(s); setBps(new Set()); setTab('code'); void go(s); };
-  const choose = (id: string) => { setPick(id); const p = PROGRAMS[id]; if (openTo(id)) put(p.src); else { const s = starterOf(p, `${t('sh.n', { n: ANSWERS[id][0] })} ${ANSWERS[id][1].toUpperCase()}`); if (s) put(s); } };
+  const choose = (id: string) => { setPick(id); const p = PROGRAMS[id]; if (openTo(id)) put(p.src); else { const s = starterOf(p, nameOf(id)); if (s) put(s); } };
   useEffect(() => { const id = setTimeout(() => save('code', code), 300); return () => clearTimeout(id); }, [code]);
   const dirty = v.src !== null && v.src !== code; const go = (s = code) => { save('code', s); return m.assemble(s); };
   const errs = useMemo(() => (dirty ? [] : friendlyAll(v.errors, v.src ?? '').map((e) => { const say = t(`mp.e.${e.k}` as Key, e.v); return { line: e.line, col: e.col, k: e.k, v: e.v, mars: e.msg, say, msg: `${say}\n${t('mp.mars')}: ${e.msg}` }; })), [v.errors, v.src, dirty, t]);

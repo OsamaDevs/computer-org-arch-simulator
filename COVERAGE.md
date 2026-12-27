@@ -84,6 +84,7 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | Slide and sheet examples with C code beside the MIPS code | `/mips` | mips: every program assembles, ends, and every line mapping points to code |
 | ✓ | Console only when a program uses syscall | `/mips` | mips: console output is removed by Back |
 | ✓ | Phone tabs, next instruction and Step always reachable | `/mips` | e2e/site at 360 × 800 |
+| ✓ | Sheet 3 and 4 programs in the menu, closed until tried; a starter with the task and the setup lines | `/mips` | teach: the starter holds no line of the answer; e2e/mips: lab menu |
 | ✓ | Credits and MIT license text | `/about` | UI test |
 
 ## Chapter 6 — MIPS instruction formats
@@ -97,19 +98,21 @@ Unit tests are in `tests/`: `ch12`, `ch34`, `ch5`, `lessons`, `mips`, `i18n`, `s
 | ✓ | and … lui, bit by bit | `/ch6/logic` | mips: course logic values |
 | ✓ | sll, srl, sra; multiplying by 36, 26, 31 | `/ch6/shifts` | mips: pure shift, logic and arith agree with MARS |
 | ✓ | lw and sw | `/ch6/load-store` | mips: arrays |
-| ✓ | Slide examples, Sheet 3, mult and div | `/ch6/examples` | mips: every program assembles and ends |
+| ✓ | Slide examples, Sheet 3, mult and div; the four-step recipe | `/ch6/examples` | mips: every program assembles and ends |
+| ✓ | Five-part lesson on every page, with pictures and three questions | all of Chapter 6 | lessons: Chapter 6; teach: answers against MARS; e2e/lessons |
 
 ## Chapter 7 — MIPS statements, loops and functions
 
 | Done | Item | Route | Tests |
 |---|---|---|---|
-| ✓ | beq, bne, j; if and if-else with flowcharts | `/ch7/decisions` | mips: every program … |
-| ✓ | Array loop, while, do-while, for, current element drawn | `/ch7/loops` | mips: arrays; Sheet 4 Q2 trace |
+| ✓ | beq, bne, j; if and if-else with flowcharts; the opposite condition | `/ch7/decisions` | teach: the branch skips the body exactly when the C condition is false; e2e/mips |
+| ✓ | Array loop, while, do-while, for, current element drawn | `/ch7/loops` | mips: arrays; Sheet 4 Q2 trace; teach: loop trace table |
 | ✓ | slt, slti and pseudo-instructions with the real expansion | `/ch7/compare` | mips: pseudo-instructions expand as corrected |
 | ✓ | Memory layout and the ±32 KB range of $gp | `/ch7/memory-layout` | mips: every program … |
-| ✓ | Functions, jal and jr, target = imm26 << 2 | `/ch7/functions` | mips: jump target is imm26 << 2; swap(v, 1) |
-| ✓ | The stack: push and pop | `/ch7/stack` | mips: every program … |
-| ✓ | Nested procedures, live stack frames, the forgotten $ra | `/ch7/nested` | mips: sumSquare(3, 5) = 14 and $sp is restored; forgetting to save $ra |
+| ✓ | Functions, jal and jr, target = imm26 << 2 | `/ch7/functions` | mips: jump target is imm26 << 2; swap(v, 1); teach: every return goes to the line after its jal |
+| ✓ | The stack before and after each push and pop, and the owner of the frame | `/ch7/stack` | teach: sumSquare frame; e2e/mips |
+| ✓ | Nested procedures, live stack frames, the forgotten $ra | `/ch7/nested` | mips: sumSquare(3, 5) = 14 and $sp is restored; forgetting to save $ra; an address kept in $t1 is lost |
+| ✓ | Five-part lesson on every page, with pictures and three questions | all of Chapter 7 | lessons: Chapter 7; teach: answers against MARS; e2e/lessons |
 
 ## Practise the sheets
 

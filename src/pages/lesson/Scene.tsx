@@ -8,7 +8,7 @@ import { L, pick } from '../sheets/text';
 const cl = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 const MARK: Record<string, string> = { k: 'keep', c: 'clear', s: 'set', f: 'flip', n: 'new' };
 const Row = ({ b }: { b: Bits }) => <tr><th scope="row">{b.l}</th>{b.b.split('').map((c, i) => <td key={i} className={cl('sbit', c === '1' && 'one', b.m?.[i] && MARK[b.m[i]])}>{c}</td>)}<td className="sd">{b.d && <L l={b.d} />}</td></tr>;
-const Pile = ({ s }: { s: Stack }) => <figure><figcaption><L l={s.h} /></figcaption><table><tbody>{s.rows.map((r, i) => <tr key={i} className={cl(r.on && 'on', r.fr && 'fr', i > s.sp && 'free')}><th scope="row">{i === s.sp && <b>$sp →</b>}<span>{r.a}</span></th><td><L l={r.v} />{r.n && <i>{r.n}</i>}</td></tr>)}</tbody></table></figure>;
+const Pile = ({ s }: { s: Stack }) => <figure><figcaption><L l={s.h} /></figcaption><table><tbody>{s.rows.map((r, i) => <tr key={i} className={cl(r.on && 'on', r.fr && 'fr', i > s.sp && 'free')}><th scope="row">{i === s.sp && <b>$sp →</b>}<span>{r.a}</span></th><td><bdi dir="auto"><L l={r.v} /></bdi>{r.n && <i>{r.n}</i>}</td></tr>)}</tbody></table></figure>;
 
 export function SceneFig({ s, label }: { s: Scene; label: string }) {
   const { t, lang } = useI18n(); const tx = (l: Lbl) => pick(lang, l);

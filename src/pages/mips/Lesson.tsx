@@ -19,6 +19,8 @@ const ONE = new Set(['s3q3', 's4q2']); const opened = new Set<string>();
 const NOTES: Record<string, Key[]> = { s4sq: ['n.s4b0'], s4q2: ['n.s4t4'], s4count: ['n.s4c'], s4double: ['n.s4case', 'n.s4end', 'n.s4a2'] };
 /** A solved sheet question stays closed until the student tried it, or asks for it. */
 export const openTo = (id: string) => { const q = ANSWERS[id]; return !q || opened.has(id) || (book()[`s${q[0]}${q[1]}${q[2]}`] ?? 'new') !== 'new'; };
+/** "Sheet 4 Q3b". Code comments stay in English, so this name does too. */
+export const nameOf = (id: string, sheet = 'Sheet') => { const q = ANSWERS[id]; return q ? `${sheet} ${q[0]} ${q[1].toUpperCase()}${ONE.has(id) ? '' : q[2]}` : ''; };
 export function useGate(id: string) {
   const { t } = useI18n(); const q = ANSWERS[id]; const [, again] = useState(0); const open = openTo(id);
   return { open, q, name: q ? `${t('sh.n', { n: q[0] })} ${q[1].toUpperCase()}${ONE.has(id) ? '' : q[2]}` : '', show: () => { opened.add(id); again((n) => n + 1); } };
@@ -49,7 +51,7 @@ function Listing({ p, line, nx }: { p: Prog; line?: number; nx?: number }) {
     out.push(<li key={n} value={n} className={'ln' + (set.has(n) ? ' set' : '') + (n === line ? ' cur' : n === nx ? ' nxt' : '') + (wide(q.code) ? ' wide' : '')}><i>{n}</i><code><span className="ind">{q.ind}</span>{q.code || ' '}</code>{q.com && <span className="cm">{q.com}</span>}</li>); return out; })}{p.recipe && !has[2] && head(2, true)}</ol>;
 }
 function Program({ p, children, guard, alert }: LessonProps) {
-  const { t } = useI18n(); const calls = p.src.includes('jal'); const m = useMips(p.src, guard, p.stack || calls ? depth(p.src) : undefined); const { view: v } = m; const [speed, setSpeed] = useState(2); const nav = useNavigate(); const line = v.last?.stmt.line, nx = v.next?.line; const at = line ? p.map[line] : undefined;
+  const { t } = useI18n(); const calls = p.src.includes('jal'); const m = useMips(p.src, guard, p.stack || calls ? depth(p.src) : undefined); const { view: v } = m; const [speed, setSpeed] = useState(p.src.split('\n').length > 16 ? 5 : 2); const nav = useNavigate(); const line = v.last?.stmt.line, nx = v.next?.line; const at = line ? p.map[line] : undefined;
   const set = !!nx && p.setup.includes(nx) && !v.busy; const why = line && !v.error ? whyOf(p, line) : undefined;
   return <>
     <div className={'lesson' + (p.flow ? '' : ' noflow')}>

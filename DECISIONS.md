@@ -54,6 +54,20 @@ Not errors, kept as printed: Fig. 4-9 uses S1S0 = 00 for addition while the ALSU
 - **Lesson questions** never use the numbers of the paper, and they do not count in the progress of the sheets.
 - **Signals → transfer** uses the same nine transfers as the other direction, from one word on the bus to two at once.
 
+## Lesson choices (Chapters 6 and 7, December 2026)
+- **Pictures are data.** Every stop of a lesson has one scene: code, registers, memory, stack or call. The last picture of the loop lesson, and the answers of the questions that can be run, are compared with MARS in `tests/teach.test.ts`.
+- **Every line has a comment**, and a line with a special reason also says why ("We jump over the body when the condition is false."). The comments are in English in both languages, like on paper.
+- **Setup lines** (array, start values) stand in a grey block, "Setup, not part of your answer". "Run the setup lines" runs them in one go.
+- **Register usage** lists each register once. A register without a C name shows its job, such as "temporary".
+- **The slide's if-else** tests `beq … True`, the same condition as in C. A second version with `bne` was added under "More practice", because Sheet 4 uses the opposite test.
+- **The trace lesson** uses a = 2, b = 4, s = 3 and a shift of 2, so it does not show the numbers of Sheet 4 Q2.
+- **Sheet 4 Q2** now has the full table: before, comparison, `$t5`, jump, after. A phone shows one check per column.
+- **addFive** is not in the course. It is a small function that uses `$t1` for itself, so the lost address of Sheet 4 Q4 can be seen. The course version `doubleValue` never touches `$t1`, so its program would work by luck.
+- **Caller and called function** stand side by side. The green box is the line after `jal`; the arrow follows the real value of `$ra`.
+- **Sheet programs on `/mips`** load only the task and the setup lines until the question was tried. The two questions without a program to write (Sheet 3 Q3, Sheet 4 Q2) leave the editor as it is.
+- **Run** goes at 5 lines per second in long programs and 2 in short ones, because a phone has no room for the speed menu.
+- **Code ligatures are off**, so `!=` and `>=` look the way they are typed.
+
 ## MIPS choices
 - **Engine.** `@specy/mips` 4.3.0, exactly pinned. It loads on `/mips` and on the Chapter 6 and 7 pages that run code, and only one instance is live at a time.
 - **Long programs** run in chunks and pause after 5 million instructions.

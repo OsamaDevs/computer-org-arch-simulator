@@ -30,7 +30,7 @@ function Compare({ demo }: D) {
   const { t } = useI18n(); const [p, setP] = useState('blt'); useDemo(demo, () => setP('slt')); const items = ['blt', 'ble', 'bgt', 'bge', 'slt', 'slti'];
   return <article className="sim" data-sim="c7.cmp"><SimHead id="c7.cmp" />
     <div className="chips" dir="ltr" style={{ marginBottom: 14 }}>{items.map((k) => <button key={k} className="chip mono" data-testid="preset" aria-pressed={k === p} onClick={() => setP(k)}>{k}</button>)}</div>
-    <Lesson key={p} p={PROGRAMS[p.length === 3 && p !== 'slt' ? 'b' + p : p]}>{(m) => { const two = m.view.stmts.filter((s) => s.parts === 2); return two.length > 0 && <Table caption={t('c7.cmp.exp')} head={[t('c7.cmp.src'), t('c7.cmp.real')]} rows={two.map((s) => [s.part === 1 ? s.source.replace(/\s+/g, ' ') : '', s.text])} cur={two.indexOf(m.view.last?.stmt as never)} />; }}</Lesson>
+    <Lesson key={p} p={PROGRAMS[p.length === 3 && p !== 'slt' ? 'b' + p : p]}>{(m) => { const two = m.view.stmts.filter((s) => s.parts === 2); return two.length > 0 && <Table caption={t('c7.cmp.exp')} head={[t('c7.cmp.src'), t('c7.cmp.real')]} rows={two.map((s) => [s.part === 1 ? s.source.replace(/#.*/, '').replace(/\s+/g, ' ').trim() : '', s.text])} cur={two.indexOf(m.view.last?.stmt as never)} />; }}</Lesson>
     {(p === 'bgt' || p === 'bge') && <p className="note" style={{ marginTop: 14 }}><b>{t('sim.note')}</b> <Txt k="n.bgt" /></p>}</article>;
 }
 const SEG = ['stack', 'heap', 'static', 'text', 'res'] as const;

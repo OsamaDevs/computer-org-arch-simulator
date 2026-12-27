@@ -518,10 +518,10 @@ const VARS: Record<string, string> = {
   'for': 'g=$s1 i=$s3 A=$s5',
   slt: 'g=$s0 h=$s1 r=$s2',
   slti: 'g=$s0',
-  blt: 'a=$t0 b=$t1 r=$s0',
-  ble: 'a=$t0 b=$t1 r=$s0',
-  bgt: 'a=$t0 b=$t1 r=$s0',
-  bge: 'a=$t0 b=$t1 r=$s0',
+  bblt: 'a=$t0 b=$t1 r=$s0',
+  bble: 'a=$t0 b=$t1 r=$s0',
+  bbgt: 'a=$t0 b=$t1 r=$s0',
+  bbge: 'a=$t0 b=$t1 r=$s0',
   swap: 'v=$a0 k=$a1 temp=$t1',
   nested: 'x=$a0 y=$a1',
   nestedBad: 'x=$a0 y=$a1',
@@ -547,5 +547,6 @@ export function starterOf(p: Program, title: string): string | null {
   if (p.id === 's4q2' || p.id === 's3q3') return null;
   const src = p.src.split('\n'); const fns = [...new Set(src.flatMap((l) => /^\s*jal\s+(\w+)/.exec(l)?.[1] ?? []))].sort((a, b) => src.indexOf(a + ':') - src.indexOf(b + ':')); const here = '    # Write your program here';
   const data = src.filter((l) => /^(\.data|\.text|\w+:\s*\.(word|space))/.test(l)); const set = src.filter((l, i) => p.setup.includes(i + 1) && !data.includes(l) && !/^main:/.test(l)); const stop = src.find((l) => /^\s*j\s+(end|done)\b/.test(l)); const whole = set.some((l) => /^\s*jal/.test(l));
-  return [`# ${title}`, ...p.c.map((l) => `# ${l}`), `# Registers: ${(p.vars ?? '').replaceAll('=', ' = ').replaceAll(' $', ' $').split(/ (?=\w+ = )/).join(', ')}`, ...data, 'main:', ...set, ...(whole && fns.length ? [] : [here]), ...(fns.length ? [...(stop && !set.includes(stop) ? [stop] : []), ...fns.flatMap((f) => [f + ':', here]), /\bdone\b/.test(stop ?? '') ? 'done:' : 'end:'] : [])].join('\n') + '\n';
+  const names = (p.vars ?? '').split(' ').map((v) => v.replace('=', ' = ')); const regs = ['# Registers:', ...Array.from({ length: Math.ceil(names.length / 3) }, (_, i) => `#   ${names.slice(3 * i, 3 * i + 3).join(', ')}`)];
+  return [`# ${title}`, ...p.c.map((l) => `# ${l}`), ...regs, ...data, 'main:', ...set, ...(whole && fns.length ? [] : [here]), ...(fns.length ? [...(stop && !set.includes(stop) ? [stop] : []), ...fns.flatMap((f) => [f + ':', here]), /\bdone\b/.test(stop ?? '') ? 'done:' : 'end:'] : [])].join('\n') + '\n';
 }
